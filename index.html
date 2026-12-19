@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>原子の座席表</title>
 <meta name="claude:search" content="中学生向けの周期表アプリ。電子を席にすわらせる席取りゲーム、イオンの価数クイズ、電子を受け渡して化合物をつくるイオン結合パズルもある。周期表を「原子の座席表」として見て、元素をタップすると陽子・中性子・電子の3Dモデルが回転表示される。イオン化ラボでは一番外の階の電子を捨てたりもらったりして、満員（貴ガスと同じ並び）になるとイオン式ができあがる。並び方のひみつのアニメーションで、軽い順の並びと空席の理由がわかる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#ffffff,#0f131b);--ink:light-dark(#14171f,#eef1f7);--sub:light-dark(#5b6170,#a8afbf);--line:light-dark(#e3e6ec,#283040);
 --card:light-dark(#f5f6f9,#171c27);
 --blue:#1f56e0;--ebl:light-dark(#1f56e0,#7aa7ff);--red:light-dark(#d8343a,#ff7a7e);--gold:#e9a800;
 --pos:light-dark(#ffdcd8,#4d2426);--neg:light-dark(#d9e5ff,#1d2d55);--none:light-dark(#eceee8,#262a31);--full:light-dark(#ffe9a6,#4f400e);--far:light-dark(#f3f4f6,#161a21);
 --gas:light-dark(#0a7c76,#62d6cc);--liq:light-dark(#b4530a,#f2a65f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html.big{font-size:125%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "BIZ UDPGothic","Hiragino Sans",sans-serif;overflow-x:clip}
@@ -219,11 +220,103 @@ h2{font-size:1.9rem;line-height:1.1;margin:.2em 0 .3em}
 @media(max-width:700px){.opts,.boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.duo,.stxt{grid-template-columns:minmax(0,1fr)}.stg{height:56vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== vitamin theme ===== */
+:root{
+--org:#ff7a1a;--lem:#ffd60a;--lim:#7ed957;--grp:#ff5470;--soda:#2d8cff;
+--bg:light-dark(#fffbf0,#1f1a14);--ink:light-dark(#2b2118,#fff6e5);--sub:light-dark(#76665a,#c9b9a6);--line:light-dark(#eadfca,#4a3f33);
+--card:light-dark(#ffffff,#2a231b);--blue:var(--org);--ebl:light-dark(#1f7aef,#6fb2ff);--red:light-dark(#e8364f,#ff7d93);--gold:#ffbf00;
+--pos:light-dark(#ffc18c,#8a4413);--neg:light-dark(#a9d6ff,#174d80);--none:light-dark(#cdeea6,#3c5a1d);--full:light-dark(#ffe45c,#7a6200);--far:light-dark(#f3ecdc,#2b251d);
+--gas:light-dark(#0b7f8a,#68dbe6);--liq:light-dark(#b4430a,#ffab6b);--pop:0 4px 0 var(--ink)}
+header{background:var(--org);color:#fff;border-bottom:3px solid var(--ink);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:8px;background:linear-gradient(90deg,var(--lem) 0 25%,var(--lim) 25% 50%,var(--soda) 50% 75%,var(--grp) 75%)}
+main{padding-top:28px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:46px;height:46px;flex:none}
+header h1{font-size:1.9rem;text-shadow:2px 2px 0 #2b2118;letter-spacing:.02em}
+header p{opacity:1;font-weight:700}
+nav a{background:#fff;color:#2b2118;border:2.5px solid #2b2118;box-shadow:0 3px 0 #2b2118}
+nav a.on{background:var(--lem);color:#2b2118}
+nav a:active{transform:translateY(2px);box-shadow:0 1px 0 #2b2118}
+#bigBtn{background:#fff;color:#2b2118;border:2.5px solid #2b2118;box-shadow:0 3px 0 #2b2118;border-radius:12px}
+#bigBtn[aria-pressed=true]{background:var(--lem);color:#2b2118}
+h2{font-weight:900}
+.lead{color:var(--ink);opacity:.85}
+.seg{border:2.5px solid var(--ink);border-radius:14px;box-shadow:var(--pop);background:var(--card)}
+.seg button{color:var(--ink)}
+.seg button.on{background:var(--org);color:#fff}
+.pill{background:var(--org);color:#fff;border:2.5px solid var(--ink);box-shadow:var(--pop);border-radius:14px}
+.pill.ghost{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.pill:active,.big-btn:active,.chips button:active,.palette button:active,.opts button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.cell{border:2px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink)}
+.c-full{border:2px solid var(--ink)}
+.c-far{border-color:var(--line);box-shadow:none;opacity:.7}
+.c-spec{border:2px dashed var(--ink);box-shadow:none}
+.cell .n{color:var(--ink);opacity:.7}
+.gap{border:2.5px dashed var(--org);color:var(--ink);background:light-dark(rgba(255,214,10,.12),rgba(255,214,10,.06))}
+.gap:hover{background:light-dark(rgba(255,214,10,.3),rgba(255,214,10,.15));border-color:var(--ink)}
+.key{color:var(--ink)}.key i{border:2px solid var(--ink)}
+#note,#story,.msg,.cmp,.bal,.board,.boardP,.stg,.box,.tray{border:2.5px solid var(--ink);box-shadow:var(--pop);background:var(--card)}
+#note{border-left:12px solid var(--lem)}
+.msg{border-left:12px solid var(--lim)}
+.msg.ok{border-left-color:var(--lem);background:light-dark(#fff6c4,#3a3110)}
+.msg.no{border-left-color:var(--grp);background:light-dark(#ffe1e6,#3d1a20)}
+.secret{background:var(--pos);border:2px solid var(--ink)}
+.mend{border-left:6px solid var(--lim);color:var(--ink)}
+.chip{border:2px solid var(--ink)}
+.hole{border:2.5px dashed var(--org)}
+.stg{background:radial-gradient(circle at 50% 45%,light-dark(#fff1b8,#3a3010),light-dark(#ffffff,#231d15) 72%)}
+.tools button{border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:var(--card)}
+.chips button{border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.chips button.on{outline:none;background:var(--lem);transform:translateY(-3px)}
+.chips{padding:6px 2px 10px}
+.big-sym{border:3px solid var(--ink);box-shadow:var(--pop)}
+.mrow{background:var(--bg);border:2px solid var(--ink)}
+.p .ball{background:#ff5470}.n .ball{background:#c9bfae}.e .ball{background:#2d8cff}
+.p .ball,.n .ball,.e .ball{border:2px solid var(--ink)}
+.bubble{border:2.5px solid var(--ink);box-shadow:var(--pop);background:var(--card)}
+.bubble.ok{border-color:var(--ink);background:light-dark(#fff3a8,#3a3110)}
+.bubble.no{border-color:var(--ink);background:light-dark(#ffd5dd,#3d1a20)}
+.big-btn{border:2.5px solid var(--ink);box-shadow:var(--pop);border-radius:16px}
+.b-out{background:var(--grp)}.b-in{background:var(--soda)}.b-rs{background:var(--lem);color:#2b2118}
+.fl .seats i{border-color:var(--ebl)}
+.cmp .r.win .d i,.fl.gold .seats i.e{background:var(--gold)}
+.board{background:light-dark(#fffdf6,#2a231b)}
+#seatSvg .nuc{fill:#ff5470;stroke:#2b2118;stroke-width:2}
+#seatSvg .seat{stroke-width:2}
+#seatSvg .seat.gold{fill:var(--lem);stroke:#2b2118}
+.tbar{height:16px;border:2.5px solid var(--ink);border-radius:10px;background:var(--card)}
+.tbar i{background:linear-gradient(90deg,var(--grp),var(--org),var(--lem),var(--lim))}
+.opts button{border:2.5px solid var(--ink);box-shadow:var(--pop);background:var(--card)}
+.opts button:nth-child(-n+3):not(:disabled):hover{background:var(--pos)}
+.opts button:nth-child(n+4):nth-child(-n+5):not(:disabled):hover{background:var(--neg)}
+.opts button:nth-child(6):not(:disabled):hover{background:var(--full)}
+.opts button.right{background:var(--lem);border-color:var(--ink)}
+.opts button.wrong{background:var(--grp);color:#fff;border-color:var(--ink)}
+.opts button.wrong small{color:#fff}
+.card{border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:var(--card)}
+.card small,.card .cz{color:var(--ink);opacity:.75}
+.card.sel{outline:4px solid var(--org)}
+.card.right{background:var(--lem);border-color:var(--ink)}
+.card.wrong{background:light-dark(#ffd5dd,#3d1a20);border-color:var(--grp);border-width:4px}
+.box{border-style:solid}
+.box.pos{background:var(--pos)}.box.neg{background:var(--neg)}.box.full{background:var(--full)}
+.box>small{color:var(--ink);opacity:.8}
+.mini div{border:1.5px solid var(--ink)}
+.mini .x{border-color:var(--line)}
+.chips2 button{border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:var(--card)}
+.chips2 button.on{background:var(--lem);color:#2b2118;border-color:var(--ink)}
+.palette button{border:2.5px solid var(--ink);box-shadow:var(--pop);color:var(--ink)}
+.palette .sep{background:var(--ink)}
+.pa .cm{fill:#ff5470;stroke:#2b2118;stroke-width:2}.pa .cn{fill:#2d8cff;stroke:#2b2118;stroke-width:2}
+.pa .rg{stroke:var(--ink);opacity:.5}
+.boardP{background:light-dark(#fffdf6,#2a231b)}
+.score{color:var(--ink);background:var(--lem);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;color:#2b2118}
+.fly{background:#2d8cff;border:2px solid #2b2118}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>原子の座席表</h1><p>周期表で、原子のつくりとイオンを見てみよう</p></div>
+  <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="#2b2118" stroke-width="3"/><ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="#2b2118" stroke-width="3" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="#2b2118" stroke-width="3" transform="rotate(-60 24 24)"/><circle cx="24" cy="24" r="6.5" fill="#ff5470" stroke="#2b2118" stroke-width="2.5"/><circle cx="45" cy="24" r="4" fill="#2d8cff" stroke="#2b2118" stroke-width="2"/><circle cx="13.5" cy="5.8" r="4" fill="#ffd60a" stroke="#2b2118" stroke-width="2"/><circle cx="13.5" cy="42.2" r="4" fill="#7ed957" stroke="#2b2118" stroke-width="2"/></svg><div><h1>原子の座席表</h1><p>周期表で、原子のつくりとイオンを見てみよう</p></div></div>
   <nav id="nav">
     <a href="#table" data-v="table">周期表</a>
     <a href="#atom" data-v="atom">原子を見る</a>
@@ -391,9 +484,9 @@ const A3=!window.THREE?null:(()=>{
   const root=new T.Group();scene.add(root);root.rotation.set(-.42,.22,0);
   const nucG=new T.Group(),shellG=new T.Group(),labG=new T.Group(),fxG=new T.Group();root.add(nucG,shellG,labG,fxG);
   const geo=new T.SphereGeometry(1,24,16);
-  const M={p:new T.MeshStandardMaterial({color:0xe5484d,roughness:.45}),n:new T.MeshStandardMaterial({color:0xa3aab8,roughness:.6}),
-    e:new T.MeshStandardMaterial({color:0x2f6bff,emissive:0x0b2a8a,roughness:.3}),seat:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.35,wireframe:true}),
-    ring:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.6}),ringE:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.2}),gold:new T.MeshBasicMaterial({color:0xf0b400})};
+  const M={p:new T.MeshStandardMaterial({color:0xff5470,roughness:.45}),n:new T.MeshStandardMaterial({color:0xd8cdb8,roughness:.6}),
+    e:new T.MeshStandardMaterial({color:0x2d8cff,emissive:0x0a3a80,roughness:.3}),seat:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.35,wireframe:true}),
+    ring:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.6}),ringE:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.2}),gold:new T.MeshBasicMaterial({color:0xffc400})};
   const RAD=[1.9,3.0,4.1,5.2],ER=.21,PR=.27,ORD8=[0,4,2,6,1,5,3,7];
   const ringGeo=RAD.map(r=>new T.TorusGeometry(r,.03,8,128)),goldGeo=RAD.map(r=>new T.TorusGeometry(r,.075,10,128));
   const ord=i=>CAP[i]===2?[0,1]:ORD8;
@@ -411,7 +504,7 @@ const A3=!window.THREE?null:(()=>{
   }
   function label(i,cnt,gold){
     const c=document.createElement('canvas');c.width=300;c.height=100;const x=c.getContext('2d');
-    x.fillStyle=gold?'#f0b400':'rgba(255,255,255,.92)';x.strokeStyle='#14171f';x.lineWidth=4;
+    x.fillStyle=gold?'#ffd60a':'rgba(255,255,255,.95)';x.strokeStyle='#14171f';x.lineWidth=4;
     x.beginPath();x.roundRect?x.roundRect(4,4,292,92,46):x.rect(4,4,292,92);x.fill();x.stroke();
     x.fillStyle='#14171f';x.font='700 46px "Zen Maru Gothic","Hiragino Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';
     x.fillText(`${i+1}階 ${cnt}/${CAP[i]}`,150,52);
