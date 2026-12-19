@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原子の座席表</title>
+<meta name="claude:search" content="中学生向けの周期表アプリ。周期表を「原子の座席表」として見て、元素をタップすると陽子・中性子・電子の3Dモデルが回転表示される。イオン化ラボでは一番外の階の電子を捨てたりもらったりして、満員（貴ガスと同じ並び）になるとイオン式ができあがる。並び方のひみつのアニメーションで、軽い順の並びと空席の理由がわかる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f131b);--ink:light-dark(#14171f,#eef1f7);--sub:light-dark(#5b6170,#a8afbf);--line:light-dark(#e3e6ec,#283040);
+--card:light-dark(#f5f6f9,#171c27);
+--blue:#1f56e0;--ebl:light-dark(#1f56e0,#7aa7ff);--red:light-dark(#d8343a,#ff7a7e);--gold:#e9a800;
+--pos:light-dark(#ffdcd8,#4d2426);--neg:light-dark(#d9e5ff,#1d2d55);--none:light-dark(#eceee8,#262a31);--full:light-dark(#ffe9a6,#4f400e);--far:light-dark(#f3f4f6,#161a21);
+--gas:light-dark(#0a7c76,#62d6cc);--liq:light-dark(#b4530a,#f2a65f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html.big{font-size:125%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "BIZ UDPGothic","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,.s,.formula,.big-sym{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+header{background:var(--blue);color:#fff;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+header h1{margin:0;font-size:1.75rem;line-height:1.05;font-weight:900}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+nav{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 360px}
+nav a,nav span{padding:9px 14px;border-radius:999px;text-decoration:none;color:#fff;font-weight:700;font-size:.95rem;min-height:44px;display:inline-flex;align-items:center;flex:none;white-space:nowrap}
+nav a{background:rgba(255,255,255,.14)}
+nav a.on{background:#fff;color:var(--blue)}
+nav span{opacity:.5;border:1px dashed rgba(255,255,255,.6);font-weight:400}
+#bigBtn{flex:none;white-space:nowrap;background:transparent;border:2px solid #fff;border-radius:10px;color:#fff;padding:8px 14px;min-height:44px;font-weight:700}
+#bigBtn[aria-pressed=true]{background:#fff;color:var(--blue)}
+main{max-width:1280px;margin:0 auto;padding:16px max(16px,3vw) 48px}
+.view{display:none}.view.on{display:block}
+h2{font-size:1.9rem;line-height:1.1;margin:.2em 0 .3em}
+.lead{color:var(--sub);margin:0 0 12px;max-width:62em}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0 14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 14px;min-height:44px;font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.pill{border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:700}
+.pill.ghost{background:transparent;color:var(--ebl);border-color:var(--ebl)}
+/* periodic table */
+#ptable{display:grid;grid-template-columns:4.6rem repeat(18,minmax(0,1fr));gap:4px;min-width:880px}
+#ptable.all{min-width:1120px}
+.h{text-align:center;font-size:.8rem;color:var(--sub);align-self:end}
+.rl{border:0;background:transparent;text-align:left;padding:2px 4px;line-height:1.2;border-radius:8px;color:var(--ink)}
+.rl b{display:block;font-size:.95rem}.rl small{color:var(--sub);font-size:.8rem}
+.rl:hover{background:var(--card)}
+.cell{position:relative;aspect-ratio:1/1.12;border:1px solid rgba(0,0,0,.07);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;overflow:hidden;background:var(--far);transition:transform .15s;container-type:inline-size}
+.cell:hover{transform:translateY(-2px)}
+.cell .n{position:absolute;top:2px;left:4px;font-size:clamp(10px,20cqi,.8rem);line-height:1.1;color:var(--sub)}
+.cell .s{font-size:clamp(15px,36cqi,2rem);margin-top:6%;font-weight:900;line-height:1;z-index:1}
+.cell .l{font-size:clamp(10px,19cqi,.85rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;z-index:1;margin-top:3px}
+.all .cell.c-far .l{display:none}
+.c-pos{background:var(--pos)}.c-neg{background:var(--neg)}.c-none{background:var(--none)}.c-full{background:var(--full);border:2px solid var(--gold)}
+.c-far{opacity:.55}.c-spec{background:var(--far);border:2px dashed var(--sub)}
+.st-g .s{color:var(--gas)}.st-l .s{color:var(--liq)}
+.mb{position:absolute;left:0;right:0;bottom:0;background:light-dark(rgba(20,23,31,.13),rgba(255,255,255,.14))}
+.dots{display:inline-flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:3.4em}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--ebl)}
+.flash{animation:fl 1s ease 3}
+@keyframes fl{50%{box-shadow:0 0 0 4px var(--gold);opacity:1}}
+.gap{border:2px dashed var(--line);background:transparent;border-radius:10px;color:var(--sub);font-size:.95rem;font-weight:700;padding:6px}
+.gap:hover{border-color:var(--gold);color:var(--ink)}
+.ph{display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--sub);border:1px dashed var(--line);border-radius:9px;text-align:center;line-height:1.2}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--sub);margin-top:14px;align-items:center}
+.key i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:5px}
+#note{margin-top:16px;background:var(--card);border-radius:16px;padding:16px 20px;border-left:6px solid var(--gold)}
+#note h3{margin:0 0 6px;font-size:1.25rem}#note p{margin:.3em 0}
+/* story */
+#story{background:var(--card);border-radius:18px;padding:16px}
+.stage{position:relative;height:19rem;min-width:700px;margin:4px 0 10px}
+.chip{position:absolute;height:calc(25% - 6px);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:left .9s cubic-bezier(.6,0,.3,1),top .9s cubic-bezier(.6,0,.3,1),width .9s;border:1px solid rgba(0,0,0,.07)}
+.chip b{font-family:"Zen Maru Gothic",sans-serif;font-size:1.2rem;line-height:1}
+.chip .m,.chip .o{font-size:.8rem;line-height:1.1;transition:opacity .5s}
+.chip .bar2{position:absolute;top:calc(100% + 4px);left:22%;right:22%;background:var(--sub);border-radius:3px;opacity:.55;transition:opacity .5s}
+.chip.flip{outline:3px solid var(--red);outline-offset:1px}
+.stage:not([data-step="1"]) .bar2,.stage:not([data-step="1"]) .m{opacity:0}
+.stage:not([data-step="3"]) .o{opacity:0}
+.hole{position:absolute;border:2px dashed var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:var(--ink);opacity:0;transition:opacity .6s .6s;text-align:center;padding:4px}
+.stage[data-step="3"] .hole{opacity:1}
+.stxt{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.stxt h3{margin:0 0 4px;font-size:1.3rem}.stxt p{margin:.3em 0}
+.secret{background:var(--pos);border-radius:12px;padding:8px 12px;margin-top:8px}
+.mend{border-left:4px solid var(--line);padding-left:14px;font-size:.92rem;color:var(--sub)}
+.mend b{color:var(--ink)}
+.snav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+/* atom & lab */
+.duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.stg{position:relative;height:min(68vh,620px);min-height:360px;border-radius:20px;background:radial-gradient(circle at 50% 45%,light-dark(#eef3ff,#1a2337),light-dark(#ffffff,#0f131b) 70%);border:1px solid var(--line);overflow:hidden;touch-action:none}
+.stg canvas{display:block;width:100%;height:100%;cursor:grab}
+.hint{position:absolute;left:12px;bottom:10px;font-size:.8rem;color:var(--sub);pointer-events:none}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.tools button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;min-height:44px;font-weight:700}
+.chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chips button{flex:none;width:46px;height:46px;border-radius:10px;border:1px solid rgba(0,0,0,.08);font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:1.05rem}
+.chips button.on{outline:3px solid var(--ink);outline-offset:1px}
+.head{display:flex;align-items:center;gap:14px}
+.big-sym{font-size:3.6rem;font-weight:900;line-height:1;width:5.2rem;height:5.2rem;display:flex;align-items:center;justify-content:center;border-radius:16px}
+.head h2{margin:0}.head p{margin:0;color:var(--sub)}
+.meter{margin:14px 0;display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:1.4rem 4.5rem minmax(0,1fr) 3.6rem 1.4rem;align-items:center;gap:6px;background:var(--card);border-radius:10px;padding:6px 10px}
+.mrow .ball{width:18px;height:18px;border-radius:50%}
+.mrow .q{font-weight:900;font-size:1.15rem;text-align:right}
+.mrow .cnt{color:var(--sub)}
+.p .ball{background:#e5484d}.n .ball{background:#a3aab8}.e .ball{background:#2f6bff}
+.p .q{color:var(--red)}.e .q{color:var(--ebl)}
+.lock{width:18px;height:18px;color:var(--sub)}
+.shake{animation:sh .5s}
+@keyframes sh{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:3px solid var(--ink);padding:8px 4px 0;font-weight:700}
+.sum b{font-size:1.5rem}
+.floors{display:grid;gap:4px;margin:10px 0}
+.fl{display:grid;grid-template-columns:3rem minmax(0,1fr) 5.2rem;align-items:center;gap:8px;font-size:.92rem}
+.fl .seats{display:flex;gap:4px;flex-wrap:wrap}
+.fl .seats i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ebl)}
+.fl .seats i.e{background:var(--ebl)}
+.fl.full span:last-child{color:var(--ink);font-weight:700}
+.fl.gold .seats i{border-color:var(--gold)}.fl.gold .seats i.e{background:var(--gold)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0;font-size:.95rem}
+.facts dt{color:var(--sub)}.facts dd{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.formula{font-size:3rem;font-weight:900;line-height:1}
+.formula sup{font-size:.55em}
+.fpos{color:var(--red)}.fneg{color:var(--ebl)}
+.bubble{position:absolute;left:12px;right:12px;top:12px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:.98rem;box-shadow:0 6px 0 rgba(0,0,0,.08);max-width:34em}
+.bubble.ok{border-color:var(--gold);background:light-dark(#fff8e0,#2a230c)}
+.bubble.no{border-color:var(--red)}
+.cmp{display:grid;gap:6px;margin:12px 0;background:var(--card);border-radius:14px;padding:12px}
+.cmp .r{display:grid;grid-template-columns:7rem minmax(0,1fr) 2.6rem;align-items:center;gap:8px}
+.cmp .d{display:flex;gap:4px;flex-wrap:wrap}.cmp .d i{width:16px;height:16px;border-radius:50%;background:var(--ebl)}
+.cmp .r.win{font-weight:700}.cmp .r.win .d i{background:var(--gold)}
+.cmp p{margin:4px 0 0}
+.big-btn{flex:1;border:0;border-radius:14px;padding:12px;min-height:56px;font-weight:900;font-size:1.05rem;color:#fff}
+.b-out{background:var(--red)}.b-in{background:var(--blue)}.b-rs{background:var(--sub);flex:0 0 auto;padding:12px 18px}
+.zoomer{pointer-events:none}
+@media(max-width:860px){.duo,.stxt{grid-template-columns:minmax(0,1fr)}.stg{height:56vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>原子の座席表</h1><p>周期表で、原子のつくりとイオンを見てみよう</p></div>
+  <nav id="nav">
+    <a href="#table" data-v="table">周期表</a>
+    <a href="#atom" data-v="atom">原子を見る</a>
+    <a href="#lab" data-v="lab">イオン化ラボ</a>
+    <span title="つぎに作ります">席取りゲーム</span><span title="つぎに作ります">クイズ</span><span title="つぎに作ります">イオン結合パズル</span>
+  </nav>
+  <button id="bigBtn" aria-pressed="false">大きく表示</button>
+</header>
+<main>
+<section id="v-table" class="view">
+  <h2>周期表は「原子の座席表」</h2>
+  <p class="lead">原子は軽い順（陽子の数の順）に並び、横の段は「電子が入っている階の数」を表します。マスをタップすると、その原子の3Dモデルが見られます。点線の空席をタップすると、空いている理由がわかります。</p>
+  <div class="bar">
+    <div class="seg" id="modeSeg" role="group" aria-label="マスの表示">
+      <button data-m="name" class="on">名前</button><button data-m="outer">一番外の電子</button><button data-m="ion">なりやすいイオン</button><button data-m="mass">重さ</button>
+    </div>
+    <div class="seg" id="rangeSeg" role="group" aria-label="表示する範囲">
+      <button data-r="20" class="on">1〜20番</button><button data-r="all">すべて</button>
+    </div>
+    <button class="pill" id="storyBtn">並び方のひみつ ▶</button>
+  </div>
+  <div class="scroll" id="tableWrap"><div id="ptable"></div></div>
+  <div id="story" hidden>
+    <div class="scroll"><div class="stage" id="stage" data-step="1"></div></div>
+    <div class="stxt"><div id="stepTxt"></div>
+      <div class="mend"><b>メンデレーエフの周期表</b><br>1869年、ロシアのメンデレーエフは元素を重さの順に並べ、性質のにた元素がくり返し現れることに気づきました。まだ見つかっていない元素の席は空けておき、その性質を予言しました。のちにガリウムやゲルマニウムが発見され、予言は当たりました。</div>
+    </div>
+    <div class="snav"><button class="pill ghost" id="sPrev">◀ 前へ</button><b id="sNum">1 / 3</b><button class="pill" id="sNext">次へ ▶</button><button class="pill ghost" id="sClose">周期表にもどる</button></div>
+  </div>
+  <div class="key">
+    <span><i style="background:var(--pos)"></i>電子を捨てて陽イオンになりやすい</span>
+    <span><i style="background:var(--neg)"></i>電子をもらって陰イオンになりやすい</span>
+    <span><i style="background:var(--none)"></i>イオンになりにくい</span>
+    <span><i style="background:var(--full);border:2px solid var(--gold)"></i>満員（貴ガス）</span>
+    <span>記号の色：<b>黒＝固体</b>　<b style="color:var(--gas)">緑青＝気体</b>　<b style="color:var(--liq)">茶＝液体</b>（室温）</span>
+  </div>
+  <aside id="note"></aside>
+</section>
+
+<section id="v-atom" class="view">
+  <div class="chips" id="atomChips"></div>
+  <div class="duo">
+    <div class="stg" id="atomStage">
+      <div class="tools"><button id="spinA">回転を止める</button></div>
+      <div class="hint">ドラッグで回せます</div>
+    </div>
+    <div id="atomSide"></div>
+  </div>
+</section>
+
+<section id="v-lab" class="view">
+  <div class="chips" id="labChips"></div>
+  <div class="duo">
+    <div class="stg" id="labStage">
+      <div class="bubble" id="bubble"></div>
+      <div class="hint">外側の電子をタップ＝捨てる　空いている席をタップ＝もらう　ドラッグで回転</div>
+    </div>
+    <div id="labSide">
+      <div class="head" id="labHead"></div>
+      <div class="meter" id="labMeter"></div>
+      <div class="row"><button class="big-btn b-out" id="bOut">電子を1個捨てる</button><button class="big-btn b-in" id="bIn">電子を1個もらう</button><button class="big-btn b-rs" id="bRs">もどす</button></div>
+      <div class="floors" id="labFloors"></div>
+      <div class="cmp" id="labCmp"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NM='H:水素,He:ヘリウム,Li:リチウム,Be:ベリリウム,B:ホウ素,C:炭素,N:窒素,O:酸素,F:フッ素,Ne:ネオン,Na:ナトリウム,Mg:マグネシウム,Al:アルミニウム,Si:ケイ素,P:リン,S:硫黄,Cl:塩素,Ar:アルゴン,K:カリウム,Ca:カルシウム,Sc:スカンジウム,Ti:チタン,V:バナジウム,Cr:クロム,Mn:マンガン,Fe:鉄,Co:コバルト,Ni:ニッケル,Cu:銅,Zn:亜鉛,Ga:ガリウム,Ge:ゲルマニウム,As:ヒ素,Se:セレン,Br:臭素,Kr:クリプトン,Rb:ルビジウム,Sr:ストロンチウム,Y:イットリウム,Zr:ジルコニウム,Nb:ニオブ,Mo:モリブデン,Tc:テクネチウム,Ru:ルテニウム,Rh:ロジウム,Pd:パラジウム,Ag:銀,Cd:カドミウム,In:インジウム,Sn:スズ,Sb:アンチモン,Te:テルル,I:ヨウ素,Xe:キセノン,Cs:セシウム,Ba:バリウム,La:ランタン,Ce:セリウム,Pr:プラセオジム,Nd:ネオジム,Pm:プロメチウム,Sm:サマリウム,Eu:ユウロピウム,Gd:ガドリニウム,Tb:テルビウム,Dy:ジスプロシウム,Ho:ホルミウム,Er:エルビウム,Tm:ツリウム,Yb:イッテルビウム,Lu:ルテチウム,Hf:ハフニウム,Ta:タンタル,W:タングステン,Re:レニウム,Os:オスミウム,Ir:イリジウム,Pt:白金,Au:金,Hg:水銀,Tl:タリウム,Pb:鉛,Bi:ビスマス,Po:ポロニウム,At:アスタチン,Rn:ラドン,Fr:フランシウム,Ra:ラジウム,Ac:アクチニウム,Th:トリウム,Pa:プロトアクチニウム,U:ウラン,Np:ネプツニウム,Pu:プルトニウム,Am:アメリシウム,Cm:キュリウム,Bk:バークリウム,Cf:カリホルニウム,Es:アインスタイニウム,Fm:フェルミウム,Md:メンデレビウム,No:ノーベリウム,Lr:ローレンシウム,Rf:ラザホージウム,Db:ドブニウム,Sg:シーボーギウム,Bh:ボーリウム,Hs:ハッシウム,Mt:マイトネリウム,Ds:ダームスタチウム,Rg:レントゲニウム,Cn:コペルニシウム,Nh:ニホニウム,Fl:フレロビウム,Mc:モスコビウム,Lv:リバモリウム,Ts:テネシン,Og:オガネソン'.split(',').map(s=>s.split(':'));
+// [重さ, 中性子, 状態, 金属, なりやすいイオンの電荷, 身近なところ]
+const D20={
+1:[1.0,0,'g',0,1,'宇宙でいちばん多い元素。燃料電池の燃料にもなる。'],
+2:[4.0,2,'g',0,null,'空気より軽いので、風船や気球を浮かべるのに使う。'],
+3:[6.9,4,'s',1,1,'スマートフォンなどのリチウムイオン電池。'],
+4:[9.0,5,'s',1,2,'宝石のエメラルドにふくまれている。'],
+5:[10.8,6,'s',0,null,'熱に強いガラス（計量カップなど）に使われる。'],
+6:[12.0,6,'s',0,null,'鉛筆の芯やダイヤモンド。生き物の体をつくる中心の元素。'],
+7:[14.0,7,'g',0,null,'空気の約78%。お菓子の袋に入れて中身を守る。'],
+8:[16.0,8,'g',0,-2,'空気の約21%。呼吸やものが燃えるのに必要。'],
+9:[19.0,10,'g',0,-1,'歯みがき粉や、こげつきにくいフライパンの加工。'],
+10:[20.2,10,'g',0,null,'ネオンサインの赤い光。'],
+11:[23.0,12,'s',1,1,'食塩（塩化ナトリウム）の成分。'],
+12:[24.3,12,'s',1,2,'豆腐をかためる「にがり」や、軽くて強い合金。'],
+13:[27.0,14,'s',1,3,'1円玉、アルミ缶、アルミホイル。'],
+14:[28.1,14,'s',0,null,'コンピューターの半導体。砂や岩石の主な成分。'],
+15:[31.0,16,'s',0,null,'マッチや肥料。骨や歯にもふくまれる。'],
+16:[32.1,16,'s',0,-2,'火山のまわりで見られる黄色い固体。ゴムを丈夫にする。'],
+17:[35.5,18,'g',0,-1,'水道水やプールの消毒。食塩の成分。'],
+18:[39.9,22,'g',0,null,'空気の約1%。電球の中や溶接に使う。'],
+19:[39.1,20,'s',1,1,'バナナや野菜にふくまれる。植物の肥料。'],
+20:[40.1,20,'s',1,2,'骨や歯、貝がら、卵のから。']};
+const SPEC={26:'Fe²⁺・Fe³⁺',29:'Cu²⁺',30:'Zn²⁺',47:'Ag⁺'};
+const NOBLE={2:'He',10:'Ne',18:'Ar'}, NOBLEJ={2:'ヘリウム',10:'ネオン',18:'アルゴン'};
+const CAP=[2,8,8,8];
+function pos(z){
+  if(z===1)return[1,1];if(z===2)return[1,18];
+  if(z<=4)return[2,z-2];if(z<=10)return[2,z+8];
+  if(z<=12)return[3,z-10];if(z<=18)return[3,z];
+  if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+  if(z<=56)return[6,z-54];if(z<=71)return[8,z-54];if(z<=86)return[6,z-68];
+  if(z<=88)return[7,z-86];if(z<=103)return[9,z-86];return[7,z-100];
+}
+const stateOf=z=>D20[z]?D20[z][2]:[35,80].includes(z)?'l':[36,54,86].includes(z)?'g':'s';
+const EL=[null,...NM.map(([s,n],i)=>{const z=i+1,[r,c]=pos(z),d=D20[z];
+  return {z,s,n,r,c,st:stateOf(z),...(d?{m:d[0],N:d[1],met:d[3],q:d[4],use:d[5]}:{})}})];
+const shellsOf=e=>{const a=[];let r=e;for(const c of CAP){if(r<=0)break;const n=Math.min(c,r);a.push(n);r-=n}return a};
+const outerOf=z=>{const a=shellsOf(z);return a[a.length-1]};
+const cat=z=>z>20?(SPEC[z]?'spec':'far'):NOBLE[z]?'full':EL[z].q>0?'pos':EL[z].q<0?'neg':'none';
+const ionHTML=(s,q)=>q?`${s}<sup>${Math.abs(q)>1?Math.abs(q):''}${q>0?'+':'−'}</sup>`:s;
+const ionText=(s,q)=>q?s+(Math.abs(q)>1?'²³⁴⁵⁶⁷'[Math.abs(q)-2]:'')+(q>0?'⁺':'⁻'):s;
+const dotsHTML=n=>`<span class="dots">${'<i></i>'.repeat(n)}</span>`;
+const LOCK='<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+let store={};try{store=JSON.parse(localStorage.getItem('zaseki')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('zaseki',JSON.stringify(store))}catch(e){}};
+let mode='name',range='20',Z=store.z||11,big=!!store.big;
+
+/* ---------- 3D ---------- */
+const A3=!window.THREE?null:(()=>{
+  const T=THREE,ren=new T.WebGLRenderer({antialias:true,alpha:true});
+  ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const el=ren.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,200);
+  scene.add(new T.AmbientLight(0xffffff,.62));
+  const dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(5,7,10);scene.add(dl);
+  const root=new T.Group();scene.add(root);root.rotation.set(-.42,.22,0);
+  const nucG=new T.Group(),shellG=new T.Group(),labG=new T.Group(),fxG=new T.Group();root.add(nucG,shellG,labG,fxG);
+  const geo=new T.SphereGeometry(1,24,16);
+  const M={p:new T.MeshStandardMaterial({color:0xe5484d,roughness:.45}),n:new T.MeshStandardMaterial({color:0xa3aab8,roughness:.6}),
+    e:new T.MeshStandardMaterial({color:0x2f6bff,emissive:0x0b2a8a,roughness:.3}),seat:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.35,wireframe:true}),
+    ring:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.6}),ringE:new T.MeshBasicMaterial({color:0x8a93a6,transparent:true,opacity:.2}),gold:new T.MeshBasicMaterial({color:0xf0b400})};
+  const RAD=[1.9,3.0,4.1,5.2],ER=.21,PR=.27,ORD8=[0,4,2,6,1,5,3,7];
+  const ringGeo=RAD.map(r=>new T.TorusGeometry(r,.03,8,128)),goldGeo=RAD.map(r=>new T.TorusGeometry(r,.075,10,128));
+  const ord=i=>CAP[i]===2?[0,1]:ORD8;
+  const seatPos=(i,k)=>{const a=Math.PI/2-2*Math.PI*k/CAP[i];return new T.Vector3(Math.cos(a)*RAD[i],Math.sin(a)*RAD[i],0)};
+  let st={Z:1,N:0,nS:1,occ:[[true,false]]},shells=[],rot=[0,0,0,0],spin=!RM,intro=1,nucR=.3,fin=[],fout=[];
+  const api={onPick:null};
+  function clear(g){while(g.children.length){const c=g.children[0];g.remove(c);if(c.isSprite){c.material.map.dispose();c.material.dispose()}}}
+  function buildNuc(){
+    clear(nucG);const tot=st.Z+st.N,R=PR*1.15*Math.cbrt(tot);nucR=R+PR;
+    for(let i=0;i<tot;i++){
+      const kind=Math.floor((i+1)*st.Z/tot)>Math.floor(i*st.Z/tot)?'p':'n';
+      const m=new T.Mesh(geo,M[kind]);m.scale.setScalar(PR);m.userData.kind=kind;
+      if(tot>1){const y=1-2*(i+.5)/tot,rr=Math.sqrt(1-y*y),th=i*2.39996,d=R*Math.cbrt((i+1)/tot);m.position.set(Math.cos(th)*rr*d,y*d,Math.sin(th)*rr*d)}
+      nucG.add(m)}
+  }
+  function label(i,cnt,gold){
+    const c=document.createElement('canvas');c.width=300;c.height=100;const x=c.getContext('2d');
+    x.fillStyle=gold?'#f0b400':'rgba(255,255,255,.92)';x.strokeStyle='#14171f';x.lineWidth=4;
+    x.beginPath();x.roundRect?x.roundRect(4,4,292,92,46):x.rect(4,4,292,92);x.fill();x.stroke();
+    x.fillStyle='#14171f';x.font='700 46px "Zen Maru Gothic","Hiragino Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillText(`${i+1}階 ${cnt}/${CAP[i]}`,150,52);
+    const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));
+    s.renderOrder=9;s.scale.set(1.65,.55,1);const a=.62;s.position.set(Math.cos(a)*(RAD[i]+.25)+.9,Math.sin(a)*(RAD[i]+.25),0);return s;
+  }
+  const count=()=>st.occ.flat().filter(Boolean).length;
+  const cnt=i=>st.occ[i].filter(Boolean).length;
+  const lastOcc=()=>{for(let i=st.nS-1;i>=0;i--)if(cnt(i))return i;return -1};
+  function buildShells(newSeat){
+    clear(shellG);clear(labG);shells=[];
+    const e=count(),stable=!!NOBLE[e],lo=lastOcc();
+    for(let i=0;i<st.nS;i++){
+      const g=new T.Group(),c=cnt(i),gold=stable&&i===lo,s={g,el:[],seat:[]};
+      g.add(new T.Mesh(gold?goldGeo[i]:ringGeo[i],gold?M.gold:c?M.ring:M.ringE));
+      for(let k=0;k<CAP[i];k++){
+        const p=seatPos(i,k);
+        if(st.occ[i][k]){const m=new T.Mesh(geo,M.e);m.scale.setScalar(ER);m.position.copy(p);g.add(m);s.el.push({m,k});
+          if(newSeat&&newSeat.i===i&&newSeat.k===k){fin.push({m,b:p.clone(),t:0});m.position.multiplyScalar(3.2)}}
+        else{const m=new T.Mesh(geo,M.seat);m.scale.setScalar(ER*.85);m.position.copy(p);g.add(m);s.seat.push({m,k})}
+      }
+      shellG.add(g);shells.push(s);labG.add(label(i,c,gold));
+    }
+  }
+  function fit(){
+    const w=el.clientWidth||1,h=el.clientHeight||1;ren.setSize(w,h,false);cam.aspect=w/h;
+    const R=RAD[st.nS-1]+1.6,t=Math.tan(cam.fov*Math.PI/360);
+    cam.position.set(0,0,R/t/Math.min(1,cam.aspect)*1.04);cam.updateProjectionMatrix();
+  }
+  api.mount=host=>{host.prepend(el);ro.disconnect();ro.observe(host);fit()};
+  const ro=new ResizeObserver(()=>fit());
+  api.setAtom=(z,o={})=>{
+    const e=o.e??z,sh=shellsOf(z);
+    st={Z:z,N:EL[z].N,nS:sh.length,occ:sh.map((n,i)=>{const a=Array(CAP[i]).fill(false);ord(i).slice(0,n).forEach(k=>a[k]=true);return a})};
+    fin=[];buildNuc();
+    let ns=null;if(o.animIn){const i=sh.length-1;ns={i,k:ord(i)[sh[i]-1]}}
+    buildShells(ns);fit();if(o.intro&&!RM)intro=0;
+  };
+  api.count=count;api.cnt=cnt;api.lastOcc=lastOcc;api.occ=()=>st.occ.map(a=>a.slice());api.nS=()=>st.nS;
+  api.remove=(i,k)=>{
+    if(k===undefined)k=[...ord(i)].reverse().find(q=>st.occ[i][q]);
+    st.occ[i][k]=false;
+    const m=new T.Mesh(geo,M.e.clone());m.material.transparent=true;m.scale.setScalar(ER);
+    const p=seatPos(i,k).applyAxisAngle(new T.Vector3(0,0,1),rot[i]);m.position.copy(p);fxG.add(m);fout.push({m,b:p,t:0});
+    buildShells();
+  };
+  api.add=(i,k)=>{
+    if(k===undefined)k=ord(i).find(q=>!st.occ[i][q]);
+    st.occ[i][k]=true;buildShells({i,k});
+  };
+  api.setSpin=b=>spin=b;api.spinning=()=>spin;
+  // pointer
+  let down=null;
+  el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,rx:root.rotation.x,ry:root.rotation.y,drag:false};el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+    if(Math.hypot(dx,dy)>7)down.drag=true;
+    if(down.drag){root.rotation.y=down.ry+dx*.01;root.rotation.x=Math.max(-1.5,Math.min(1.5,down.rx+dy*.01))}});
+  el.addEventListener('pointerup',e=>{if(down&&!down.drag&&api.onPick){const r=el.getBoundingClientRect();api.onPick(pick(e.clientX-r.left,e.clientY-r.top))}down=null});
+  el.addEventListener('pointercancel',()=>down=null);
+  const v=new T.Vector3();
+  function scr(o){o.getWorldPosition(v);v.project(cam);return[(v.x+1)/2*el.clientWidth,(1-v.y)/2*el.clientHeight]}
+  function pick(x,y){
+    let best=null,bd=30;
+    shells.forEach((s,i)=>{for(const o of s.el){const[a,b]=scr(o.m),d=Math.hypot(a-x,b-y);if(d<bd){bd=d;best={t:'e',i,k:o.k}}}
+      for(const o of s.seat){const[a,b]=scr(o.m),d=Math.hypot(a-x,b-y);if(d<bd*.9){bd=d;best={t:'s',i,k:o.k}}}});
+    if(best)return best;
+    const[cx,cy]=scr(nucG),t=Math.tan(cam.fov*Math.PI/360),rp=nucR/(cam.position.z*t)*el.clientHeight/2+14;
+    if(Math.hypot(cx-x,cy-y)<rp){let bk='p',bn=1e9;nucG.children.forEach(m=>{const[a,b]=scr(m),d=Math.hypot(a-x,b-y);if(d<bn){bn=d;bk=m.userData.kind}});return{t:bk}}
+    return null;
+  }
+  let last=performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!el.isConnected||!el.offsetParent)return;
+    if(spin)for(let i=0;i<4;i++)rot[i]+=dt*(.55/(i+1));
+    shells.forEach((s,i)=>s.g.rotation.z=rot[i]);
+    if(intro<1){intro=Math.min(1,intro+dt*2.2);root.scale.setScalar(.2+.8*(1-(1-intro)**3))}
+    fin=fin.filter(f=>{f.t=Math.min(1,f.t+dt*1.6);const k=1-(1-f.t)**3;f.m.position.copy(f.b).multiplyScalar(1+2.2*(1-k));return f.t<1});
+    fout=fout.filter(f=>{f.t=Math.min(1,f.t+dt*1.3);f.m.position.copy(f.b).multiplyScalar(1+2.6*f.t);f.m.material.opacity=1-f.t;
+      if(f.t>=1){fxG.remove(f.m);f.m.material.dispose();return false}return true});
+    ren.render(scene,cam);
+  }
+  requestAnimationFrame(loop);
+  return api;
+})();
+
+/* ---------- periodic table ---------- */
+function cellLabel(e){
+  const z=e.z;
+  if(mode==='name')return e.n;
+  if(z>20)return mode==='ion'&&SPEC[z]?SPEC[z]:'';
+  if(mode==='outer')return dotsHTML(outerOf(z));
+  if(mode==='ion')return e.q?ionHTML(e.s,e.q):NOBLE[z]?'満員':'なりにくい';
+  return e.m.toFixed(1);
+}
+function renderTable(){
+  const all=range==='all',rows=all?7:4,t=$('#ptable');t.className=all?'all':'';
+  let h='';
+  for(let g=1;g<=18;g++)h+=`<div class="h" style="grid-row:1;grid-column:${g+1}">${g}族</div>`;
+  for(let r=1;r<=rows;r++)h+=`<button class="rl" data-row="${r}" style="grid-row:${r+1};grid-column:1"><b>${r}段目</b><small>${r}階建て</small></button>`;
+  h+=`<button class="gap" data-gap="1" style="grid-row:2;grid-column:3/19">空席 — なぜ H と He のあいだは空いているの？</button>`;
+  h+=`<button class="gap" data-gap="2" style="grid-row:3/5;grid-column:4/14">4段目から登場する元素の特別席</button>`;
+  if(all)h+=`<div class="ph" style="grid-row:7;grid-column:4">57〜71<br>下の段</div><div class="ph" style="grid-row:8;grid-column:4">89〜103<br>下の段</div><div style="grid-row:9;height:10px"></div>`;
+  for(const e of EL){if(!e)continue;
+    if(!all&&e.z>36)break;
+    const row=e.r>7?e.r+2:e.r+1;
+    h+=`<button class="cell c-${cat(e.z)} st-${e.st}" data-z="${e.z}" style="grid-row:${row};grid-column:${e.c+1}" aria-label="${e.z} ${e.n}">`+
+      (mode==='mass'&&e.m?`<i class="mb" style="height:${e.m/40.1*100}%"></i>`:'')+
+      `<span class="n">${e.z}</span><span class="s">${e.s}</span><span class="l">${cellLabel(e)}</span></button>`;
+  }
+  t.innerHTML=h;
+}
+const NOTE0=`<h3>使い方</h3><p>1〜20番のマスをタップすると、その原子の3Dモデルに進みます。上のボタンで、マスに出す情報（一番外の電子の数、なりやすいイオン、重さ）を切りかえられます。左の「○段目」をタップすると、その段の階の説明が出ます。</p>`;
+const ROWNOTE={1:'1段目の原子は<b>1階建て</b>。1階の定員は<b>2人</b>です。',2:'2段目の原子は<b>2階建て</b>。1階に2人、2階に最大<b>8人</b>入ります。',3:'3段目の原子は<b>3階建て</b>。1階に2人、2階に8人、3階に最大<b>8人</b>入ります。',4:'4段目の原子は<b>4階建て</b>。K と Ca は、3階が8人になったところで4階に入りはじめます（中学ではこう考えます）。',5:'5段目は5階建て。くわしくは高校で学びます。',6:'6段目は6階建て。',7:'7段目は7階建て。'};
+function note(html){$('#note').innerHTML=html}
+$('#ptable').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.row){const r=+b.dataset.row;note(`<h3>${r}段目＝${r}階建て</h3><p>${ROWNOTE[r]}</p><p>横の段の番号は、電子が入っている階の数と同じです。</p>`);return}
+  if(b.dataset.gap==='1'){note(`<h3>H と He のあいだが空いているのはなぜ？</h3><p>1段目の原子は<b>1階建て</b>で、1階の定員は<b>2人</b>。だから1段目には H（電子1個）と He（電子2個）の2つしか入りません。</p><p>周期表では、<b>一番外の階の電子の数が同じ（性質がにている）原子を縦にそろえます</b>。He は2人で<b>満員</b>なので、同じく満員の Ne・Ar がいる右はしの列にすわります。だから H と He のあいだが空席になるのです。</p><p><button class="pill" id="goStory">並び方のひみつをアニメで見る ▶</button></p>`);return}
+  if(b.dataset.gap==='2'){note(`<h3>2段目・3段目の真ん中が空いているのはなぜ？</h3><p>ここは<b>4段目から登場する元素</b>（鉄 Fe・銅 Cu・亜鉛 Zn など）の席です。2段目・3段目には、この列に入る原子がありません。</p><p>鉄や銅は Fe²⁺・Cu²⁺ のような<b>特別なイオン</b>になります。まずは1〜20番のルール（満員をめざす）をマスターしてから学びましょう。</p>`);
+    document.querySelectorAll('[data-z="26"],[data-z="29"],[data-z="30"]').forEach(c=>{c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')});return}
+  const z=+b.dataset.z;if(!z)return;
+  if(z<=20){zoomTo(b,'atom-'+z);return}
+  const e=EL[z];
+  note(`<h3>${e.z} ${e.s}　${e.n}</h3><p>${e.r>7?'下の段にまとめてある元素です。':e.r+'段目の元素です。'}1〜20番のように「満員をめざす」ルールだけでは説明しきれない元素が多くなります。</p>`+(SPEC[z]?`<p>中学で出てくる<b>特別なイオン</b>：<b>${SPEC[z]}</b></p>`:''));
+});
+$('#note').addEventListener('click',e=>{if(e.target.id==='goStory')openStory()});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
+  [...$('#modeSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderTable()});
+$('#rangeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.r;
+  [...$('#rangeSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderTable()});
+function zoomTo(el,hash){
+  if(RM){location.hash=hash;return}
+  const r=el.getBoundingClientRect(),c=el.cloneNode(true);c.classList.add('zoomer');
+  Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,zIndex:50});
+  document.body.append(c);
+  const s=Math.min(innerWidth,innerHeight)*.55/r.width,dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight/2-(r.top+r.height/2);
+  c.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:1,offset:.75},{transform:`translate(${dx}px,${dy}px) scale(${s*1.15})`,opacity:0}],{duration:620,easing:'ease-in-out'}).onfinish=()=>c.remove();
+  setTimeout(()=>{location.hash=hash},420);
+}
+
+/* ---------- story ---------- */
+let step=1;
+const PIDX={};[[1,2],[3,10],[11,18],[19,20]].forEach(([a,b])=>{for(let z=a;z<=b;z++)PIDX[z]=z-a});
+const STEPS=[
+ `<h3>① 軽い順に1列に並べてみよう</h3><p>棒の高さは重さ（水素をおよそ1とした値）。右へ行くほど重くなっていきます。</p><div class="secret"><b>ひみつ：</b>よく見ると、<b>Ar（39.9）と K（39.1）だけ重さが逆</b>！ 本当の並び順の決め手は<b>陽子の数（原子番号）</b>。重さの順とほとんど同じですが、ここだけちがいます。</div>`,
+ `<h3>② 新しい階に電子が入りはじめたら、次の段へ</h3><p>1階の定員は2人なので、1段目は <b>H と He だけ</b>。2段目は2階に8人まで入るので Li〜Ne の8つ、3段目は Na〜Ar の8つ。K からは4階に入るので、4段目に折り返します。</p>`,
+ `<h3>③ 一番外の電子の数が同じものを縦にそろえる</h3><p>Li・Na・K は外の電子が1個、F・Cl は7個…と、同じ数どうしを縦の列にそろえます。He は2個ですが<b>満員</b>なので、満員仲間の Ne・Ar と同じ右はしへ。こうして <b>H と He のあいだに空席</b>ができます。真ん中の空席は、4段目から登場する鉄や銅などの特別席です。</p>`];
+function buildStage(){
+  const s=$('#stage');
+  s.innerHTML=`<div class="hole" style="left:${100/18}%;width:${100*16/18}%;top:0;height:calc(25% - 6px)">空席（1階の定員は2人だけ）</div><div class="hole" style="left:${200/18}%;width:${100*10/18}%;top:25%;height:calc(50% - 6px)">4段目から登場する元素の特別席</div>`+
+   EL.slice(1,21).map(e=>`<div class="chip c-${cat(e.z)}${e.z===18||e.z===19?' flip':''}" data-z="${e.z}"><b>${e.s}</b><span class="m">${e.m.toFixed(1)}</span><span class="o">${dotsHTML(outerOf(e.z))}</span><i class="bar2" style="height:${e.m*2.4}px"></i></div>`).join('');
+}
+function renderStory(){
+  const s=$('#stage');s.dataset.step=step;
+  s.querySelectorAll('.chip').forEach(c=>{const z=+c.dataset.z,e=EL[z];
+    let l,t,w;
+    if(step===1){l=(z-1)*5;t=0;w='calc(5% - 4px)'}
+    else{l=(step===2?PIDX[z]:e.c-1)*100/18;t=(e.r-1)*25;w=`calc(${100/18}% - 4px)`}
+    Object.assign(c.style,{left:l+'%',top:t+'%',width:w});c.classList.toggle('flip',step===1&&(z===18||z===19))});
+  $('#stepTxt').innerHTML=STEPS[step-1];$('#sNum').textContent=step+' / 3';
+  $('#sPrev').disabled=step===1;$('#sNext').textContent=step===3?'もう一度 ↺':'次へ ▶';
+}
+function openStory(){$('#story').hidden=false;$('#tableWrap').hidden=true;step=1;renderStory();$('#story').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function closeStory(){$('#story').hidden=true;$('#tableWrap').hidden=false}
+$('#storyBtn').onclick=()=>$('#story').hidden?openStory():closeStory();
+$('#sPrev').onclick=()=>{if(step>1){step--;renderStory()}};
+$('#sNext').onclick=()=>{step=step===3?1:step+1;renderStory()};
+$('#sClose').onclick=closeStory;
+
+/* ---------- shared side parts ---------- */
+const chipsHTML=sel=>EL.slice(1,21).map(e=>`<button class="c-${cat(e.z)}${e.z===sel?' on':''}" data-z="${e.z}" aria-label="${e.n}">${e.s}</button>`).join('');
+function floorsHTML(occ,gold){
+  return occ.map((a,i)=>{const c=a.filter(Boolean).length,full=c===CAP[i];
+    return `<div class="fl${full?' full':''}${gold===i?' gold':''}"><span>${i+1}階</span><span class="seats">${a.map(o=>`<i class="${o?'e':''}"></i>`).join('')}</span><span>${c}/${CAP[i]}${full?' 満員':''}</span></div>`}).reverse().join('');
+}
+const headHTML=e=>`<div class="big-sym c-${cat(e.z)}">${e.s}</div><div><p>原子番号 ${e.z}</p><h2>${e.n}</h2><p>${e.r}段目・${e.c}族</p></div>`;
+const sgn=q=>q>0?'+'+q:q<0?'−'+(-q):'±0';
+
+/* ---------- atom viewer ---------- */
+function renderAtom(){
+  const e=EL[Z],occ=A3.occ(),gold=NOBLE[Z]?occ.length-1:-1,lose=outerOf(Z),cap=CAP[shellsOf(Z).length-1];
+  $('#atomChips').innerHTML=chipsHTML(Z);
+  const ion=e.q?`<b class="${e.q>0?'fpos':'fneg'}">${ionHTML(e.s,e.q)}</b>（電子を${Math.abs(e.q)}個${e.q>0?'捨てる → 陽イオン':'もらう → 陰イオン'}）`:NOBLE[Z]?'ならない（もう満員）':'なりにくい';
+  $('#atomSide').innerHTML=`<div class="head">${headHTML(e)}</div>
+  <div class="meter">
+   <div class="mrow p"><i class="ball"></i><span>陽子</span><span class="cnt">${Z}個</span><span class="q">+${Z}</span><span></span></div>
+   <div class="mrow e"><i class="ball"></i><span>電子</span><span class="cnt">${Z}個</span><span class="q">−${Z}</span><span></span></div>
+   <div class="mrow n"><i class="ball"></i><span>中性子</span><span class="cnt">${e.N}個</span><span class="q">0</span><span></span></div>
+   <div class="sum"><span>電気の合計</span><b>±0</b><span>中性の原子</span></div>
+  </div>
+  <div class="floors">${floorsHTML(occ,gold)}</div>
+  <dl class="facts"><dt>一番外の電子</dt><dd>${lose}個${NOBLE[Z]?'（満員）':`（満員まであと${cap-lose}個）`}</dd>
+   <dt>なりやすいイオン</dt><dd>${ion}</dd>
+   <dt>重さ</dt><dd>${e.m.toFixed(1)}（水素をおよそ1としたとき）</dd>
+   <dt>室温では</dt><dd>${{g:'気体',s:'固体',l:'液体'}[e.st]}・${e.met?'金属':'非金属'}</dd>
+   <dt>身近なところ</dt><dd>${e.use}</dd></dl>
+  <div class="row"><button class="pill ghost" id="aPrev" ${Z===1?'disabled':''}>◀ ${Z>1?EL[Z-1].s:''}</button><button class="pill" id="aNext" ${Z===20?'disabled':''}>${Z<20?EL[Z+1].s+'（電子が1個ふえる）':''} ▶</button><a class="pill" style="text-decoration:none;display:inline-flex;align-items:center" href="#lab-${Z}">イオン化ラボで試す →</a></div>`;
+  $('#aPrev').onclick=()=>goAtom(Z-1,false);$('#aNext').onclick=()=>goAtom(Z+1,true);
+}
+function goAtom(z,anim){Z=z;store.z=z;save();history.replaceState(null,'','#atom-'+z);navOn('atom');A3.setAtom(z,{animIn:anim});renderAtom()}
+$('#atomChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goAtom(+b.dataset.z,false)});
+$('#spinA').onclick=e=>{A3.setSpin(!A3.spinning());e.target.textContent=A3.spinning()?'回転を止める':'回転させる'};
+
+/* ---------- ion lab ---------- */
+const L=[0,2,10,18,26];
+const bounds=z=>[Math.max(...L.filter(n=>n<=z)),Math.min(...L.filter(n=>n>=z))];
+let labMsgCls='';
+function bubble(html,cls=''){const b=$('#bubble');b.innerHTML=html;b.className='bubble '+cls}
+function labStatus(){
+  const e=EL[Z],n=A3.count(),q=Z-n,[lo,hi]=bounds(Z),ion=ionHTML(e.s,q);
+  if(NOBLE[Z]&&n===Z)return bubble(`<b>${e.n}</b>は一番外の階がもう<b>満員</b>。電子を出し入れしない、落ち着いた原子です。`,'ok');
+  if(n===Z){const li=A3.lastOcc();return bubble(`<b>${e.n}（${e.s}）</b>は今、<b>中性（±0）</b>。一番外の${li+1}階に電子が${A3.cnt(li)}個。外側の電子をタップして捨てるか、空いている席をタップして電子をもらってみよう。`)}
+  if(n===0)return bubble(`電子がぜんぶ出ていき、原子核（陽子1個）だけになった → <b class="fpos">H<sup>+</sup></b>。これが水素のなりやすいイオンです。`,'ok');
+  if(NOBLE[n]){
+    let s=`<b>満員になった！</b> ${NOBLEJ[n]}（${NOBLE[n]}）と同じ電子の並び → <b class="${q>0?'fpos':'fneg'}">${ion}</b> のできあがり。`;
+    if(q===e.q)s+=` これが${e.n}のなりやすいイオンです。`;
+    else if(e.q)s+=` でも電子を${Math.abs(q)}個も動かすのは大変。実際の${e.n}は <b>${ionHTML(e.s,e.q)}</b> になります。`;
+    else s+=` でも電子を${Math.abs(q)}個も動かすのは大変なので、${e.n}はふつうイオンになりにくい原子です。`;
+    return bubble(s,'ok');
+  }
+  if(n<Z)return bubble(`電子を${Z-n}個捨てた（電気は ${sgn(q)}）。あと<b>${n-lo}個</b>捨てると満員になります。`);
+  return bubble(`電子を${n-Z}個もらった（電気は ${sgn(q)}）。あと<b>${hi-n}個</b>で満員になります。`);
+}
+function renderLab(){
+  const e=EL[Z],n=A3.count(),q=Z-n,occ=A3.occ(),stable=!!NOBLE[n];
+  $('#labChips').innerHTML=chipsHTML(Z);
+  $('#labHead').innerHTML=headHTML(e);
+  $('#labMeter').innerHTML=`
+   <div class="mrow p" id="mP"><i class="ball"></i><span>陽子</span><span class="cnt">${Z}個</span><span class="q">+${Z}</span>${LOCK}</div>
+   <div class="mrow n" id="mN"><i class="ball"></i><span>中性子</span><span class="cnt">${e.N}個</span><span class="q">0</span>${LOCK}</div>
+   <div class="mrow e"><i class="ball"></i><span>電子</span><span class="cnt">${n}個</span><span class="q">−${n}</span><span></span></div>
+   <div class="sum"><span>電気の合計 <b>${sgn(q)}</b></span><span class="formula ${q>0?'fpos':q<0?'fneg':''}">${ionHTML(e.s,q)}</span><span>${q>0?'陽イオン':q<0?'陰イオン':'中性の原子'}</span></div>`;
+  $('#labFloors').innerHTML=floorsHTML(occ,stable?A3.lastOcc():-1);
+  if(NOBLE[Z]){$('#labCmp').innerHTML=`<p><b>${e.n}</b>は貴ガス。ほかの原子は、みんなこの「満員」の状態をめざして電子をやり取りします。</p>`;return}
+  const lose=outerOf(Z),gain=CAP[shellsOf(Z).length-1]-lose,w=e.q>0?'l':e.q<0?'g':'';
+  let v;
+  if(Z===1)v='どちらも1個。でも水素はふつう、電子を1個手放して <b class="fpos">H<sup>+</sup></b> になります。';
+  else if(e.q)v=`${e.q>0?lose+'個捨てる':gain+'個もらう'}方がラク！ → <b class="${e.q>0?'fpos':'fneg'}">${ionHTML(e.s,e.q)}</b>（${e.q>0?'陽':'陰'}イオン）になりやすい`;
+  else v='どちらも3個以上で大変…。だから<b>イオンになりにくい</b>原子です。';
+  $('#labCmp').innerHTML=`<b>満員になるには？</b>
+   <div class="r${w==='l'?' win':''}"><span>電子を捨てる</span><span class="d">${'<i></i>'.repeat(lose)}</span><span>${lose}個</span></div>
+   <div class="r${w==='g'?' win':''}"><span>電子をもらう</span><span class="d">${'<i></i>'.repeat(gain)}</span><span>${gain}個</span></div><p>${v}</p>`;
+}
+function labTo(z){Z=z;store.z=z;save();history.replaceState(null,'','#lab-'+z);navOn('lab');A3.setAtom(z,{intro:true});renderLab();labStatus()}
+function labOut(i){
+  const n=A3.count(),[lo]=bounds(Z),li=A3.lastOcc();
+  if(n<=lo)return bubble(n===0?'もう電子が1個もありません。':'いまは一番外の階が<b>満員</b>。せっかく満員なのに、電子は出ていきません。','no');
+  if(i!==undefined&&i!==li)return bubble('内側の階の電子は取り出せません。出入りするのは<b>一番外の階の電子だけ</b>です。','no');
+  A3.remove(li);renderLab();labStatus();
+}
+function labIn(i,k){
+  const n=A3.count(),[,hi]=bounds(Z),li=A3.lastOcc(),ti=li<0?0:A3.cnt(li)===CAP[li]?li+1:li;
+  if(n>=hi||ti>=A3.nS())return bubble('一番外の階はもう<b>満員</b>。空いている席がありません。','no');
+  if(i!==undefined&&i!==ti)return bubble(`その席にはまだ入れません。電子は<b>${ti+1}階の空いている席</b>から入ります。`,'no');
+  A3.add(ti,k);renderLab();labStatus();
+}
+function shake(id){const m=$(id);if(!m)return;m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
+if(A3)A3.onPick=p=>{
+  if(!p||view!=='lab')return;
+  if(p.t==='e')labOut(p.i);
+  else if(p.t==='s')labIn(p.i,p.k);
+  else if(p.t==='p'){shake('#mP');bubble('<b>陽子は動かせない！</b> 陽子は原子核の中にガッチリ閉じこめられています。イオンになるとき出入りするのは、外側を回る<b>電子だけ</b>です。','no')}
+  else{shake('#mN');bubble('<b>中性子も動かせない！</b> 中性子も原子核の中にあり、電気を持ちません。イオンになっても数は変わりません。','no')}
+};
+$('#bOut').onclick=()=>labOut();$('#bIn').onclick=()=>labIn();$('#bRs').onclick=()=>labTo(Z);
+$('#labChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)labTo(+b.dataset.z)});
+
+/* ---------- router ---------- */
+let view='table';
+function navOn(v){document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v!=='table')a.href='#'+a.dataset.v+'-'+Z})}
+function route(){
+  const h=location.hash.slice(1),m=h.match(/^(atom|lab)(?:-(\d+))?$/);
+  view=m?m[1]:'table';if(m&&m[2])Z=Math.max(1,Math.min(20,+m[2]));store.z=Z;save();
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));navOn(view);
+  if(view!=='table'&&!A3){const st=$('#'+view+'Stage');if(!st.querySelector('.nog'))st.insertAdjacentHTML('afterbegin','<p class="nog" style="padding:20px">3Dモデルを読みこめませんでした。インターネットにつながっているか確認して、ページを開きなおしてください。</p>');return}
+  if(view==='atom'){A3.mount($('#atomStage'));A3.setAtom(Z,{intro:true});renderAtom()}
+  else if(view==='lab'){A3.mount($('#labStage'));A3.setAtom(Z,{intro:true});renderLab();labStatus()}
+  else renderTable();
+  scrollTo(0,0);
+}
+const setBig=b=>{big=b;document.documentElement.classList.toggle('big',b);$('#bigBtn').setAttribute('aria-pressed',b);store.big=b;save()};
+$('#bigBtn').onclick=()=>setBig(!big);
+setBig(big);note(NOTE0);buildStage();
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
