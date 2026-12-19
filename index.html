@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>原子の座席表</title>
-<meta name="claude:search" content="中学生向けの周期表アプリ。周期表を「原子の座席表」として見て、元素をタップすると陽子・中性子・電子の3Dモデルが回転表示される。イオン化ラボでは一番外の階の電子を捨てたりもらったりして、満員（貴ガスと同じ並び）になるとイオン式ができあがる。並び方のひみつのアニメーションで、軽い順の並びと空席の理由がわかる。">
+<meta name="claude:search" content="中学生向けの周期表アプリ。電子を席にすわらせる席取りゲーム、イオンの価数クイズ、電子を受け渡して化合物をつくるイオン結合パズルもある。周期表を「原子の座席表」として見て、元素をタップすると陽子・中性子・電子の3Dモデルが回転表示される。イオン化ラボでは一番外の階の電子を捨てたりもらったりして、満員（貴ガスと同じ並び）になるとイオン式ができあがる。並び方のひみつのアニメーションで、軽い順の並びと空席の理由がわかる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -138,6 +138,85 @@ h2{font-size:1.9rem;line-height:1.1;margin:.2em 0 .3em}
 .big-btn{flex:1;border:0;border-radius:14px;padding:12px;min-height:56px;font-weight:900;font-size:1.05rem;color:#fff}
 .b-out{background:var(--red)}.b-in{background:var(--blue)}.b-rs{background:var(--sub);flex:0 0 auto;padding:12px 18px}
 .zoomer{pointer-events:none}
+.msg{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:12px;border-left:6px solid var(--line)}
+.msg.ok{border-left-color:var(--gold)}.msg.no{border-left-color:var(--red)}
+.msg p{margin:.2em 0}
+.board{background:var(--card);border-radius:20px;padding:8px}
+#seatSvg{width:100%;max-height:64vh;display:block;touch-action:manipulation}
+#seatSvg .ring{fill:none;stroke:var(--sub);stroke-width:1;opacity:.5}
+#seatSvg .fln{font-size:8px;fill:var(--ink);font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#seatSvg .seat{fill:var(--bg);stroke:var(--ebl);stroke-width:1.6;cursor:pointer}
+#seatSvg .seat.on{fill:var(--ebl)}
+#seatSvg .seat.bad{stroke:var(--red);stroke-width:2.6}
+#seatSvg .seat.gold{fill:var(--gold);stroke:var(--gold)}
+#seatSvg .nuc{fill:#e5484d}
+#seatSvg .nt{font-size:11px;fill:#fff;text-anchor:middle;font-weight:900;pointer-events:none}
+.pool{margin:12px 0;font-weight:700}
+.pdots{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;min-height:16px}
+.pdots i{width:16px;height:16px;border-radius:50%;background:var(--ebl)}
+.score{font-weight:700;color:var(--sub)}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.tbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.tbar i{display:block;height:100%;width:100%;background:var(--blue)}
+.qmain{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.qmain .big-sym{background:var(--card)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opts button{border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:76px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.opts button b,.opts button span{font-family:"Zen Maru Gothic",sans-serif;font-size:1.7rem;font-weight:900;line-height:1.1}
+.opts button small{color:var(--sub);font-size:.85rem}
+.opts button.right{background:var(--gold);border-color:var(--gold);color:#14171f}
+.opts button.right small{color:#14171f}
+.opts button.wrong{border-color:var(--red);background:var(--pos)}
+.cards,.in{display:flex;flex-wrap:wrap;gap:8px}
+.card{width:66px;height:74px;border-radius:12px;background:var(--bg);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative}
+.card b{font-family:"Zen Maru Gothic",sans-serif;font-size:1.5rem;font-weight:900}
+.card small{font-size:.72rem;color:var(--sub);white-space:nowrap;overflow:hidden;max-width:100%}
+.card .cz{position:absolute;top:2px;left:5px;font-size:.7rem;color:var(--sub)}
+.card.sel{outline:3px solid var(--blue);outline-offset:2px}
+.card.right{border-color:var(--gold);background:light-dark(#fff8e0,#2a230c)}
+.card.wrong{border-color:var(--red);border-width:3px}
+.ghost{position:fixed;z-index:60;pointer-events:none;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.box{border:2px dashed var(--line);border-radius:16px;padding:10px;min-height:120px}
+.box h4{margin:0;font-size:1.1rem}.box>small{display:block;color:var(--sub);margin-bottom:6px}
+.tray{margin-bottom:12px;min-height:96px}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.box.pos{background:color-mix(in srgb,var(--pos) 55%,transparent)}.box.neg{background:color-mix(in srgb,var(--neg) 55%,transparent)}.box.full{background:color-mix(in srgb,var(--full) 55%,transparent)}
+.mini{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;min-width:560px}
+.mini div{aspect-ratio:1;border-radius:6px;background:var(--far);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.8rem;line-height:1.05;border:1px solid var(--line)}
+.mini div b{font-family:"Zen Maru Gothic",sans-serif;font-size:1rem}
+.mini .pos{background:var(--pos)}.mini .neg{background:var(--neg)}.mini .full{background:var(--full)}.mini .x{opacity:.35}
+/* puzzle */
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 button{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
+.chips2 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.palette{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.palette button{border:1px solid rgba(0,0,0,.08);border-radius:14px;width:112px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.palette button b{font-family:"Zen Maru Gothic",sans-serif;font-size:1.6rem;font-weight:900}
+.palette button small{font-size:.75rem}
+.palette .sep{width:2px;background:var(--line);margin:0 6px}
+.boardP{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;min-height:230px;background:var(--card);border-radius:20px;padding:18px}
+.boardP .empty{color:var(--sub)}
+.pa{border:0;background:transparent;width:128px;display:flex;flex-direction:column;align-items:center;padding:4px;border-radius:14px}
+.pa:hover{background:var(--bg)}
+.pa svg{width:118px;height:118px;overflow:visible}
+.pa .ion{font-family:"Zen Maru Gothic",sans-serif;font-size:1.6rem;font-weight:900;min-height:1.7em;line-height:1.5}
+.pa .ion sup{font-size:.6em}
+.pa small{color:var(--sub)}
+.pa .rg{fill:none;stroke:var(--sub);stroke-width:1.5;opacity:.6}
+.pa .rg.dash{stroke-dasharray:4 4}
+.pa .pe{fill:var(--ebl)}.pa .ps{fill:var(--bg);stroke:var(--ebl);stroke-width:1.6;stroke-dasharray:2 2}
+.pa .cm{fill:#e5484d}.pa .cn{fill:#3c5fd6}
+.pa .ct{fill:#fff;font-size:17px;font-weight:900;text-anchor:middle;font-family:"Zen Maru Gothic",sans-serif}
+.fly{position:fixed;width:14px;height:14px;border-radius:50%;background:var(--ebl);z-index:70;pointer-events:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ebl) 30%,transparent)}
+.bal{display:grid;gap:6px;margin-top:12px;background:var(--card);border-radius:14px;padding:12px}
+.bal .r{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 2.6rem;align-items:center;gap:8px}
+.bal .d{display:flex;flex-wrap:wrap;gap:4px}
+.bal .d i{width:16px;height:16px;border-radius:50%;background:var(--ebl)}
+.bal .d i.h{background:transparent;border:2px dashed var(--ebl)}
+.bal p{margin:2px 0 0;font-weight:700}
+.big-btn:disabled{opacity:.4;cursor:default}
+@media(max-width:700px){.opts,.boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.duo,.stxt{grid-template-columns:minmax(0,1fr)}.stg{height:56vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -149,7 +228,7 @@ h2{font-size:1.9rem;line-height:1.1;margin:.2em 0 .3em}
     <a href="#table" data-v="table">周期表</a>
     <a href="#atom" data-v="atom">原子を見る</a>
     <a href="#lab" data-v="lab">イオン化ラボ</a>
-    <span title="つぎに作ります">席取りゲーム</span><span title="つぎに作ります">クイズ</span><span title="つぎに作ります">イオン結合パズル</span>
+    <a href="#seat" data-v="seat">席取りゲーム</a><a href="#quiz" data-v="quiz">クイズ</a><a href="#puzzle" data-v="puzzle">イオン結合パズル</a>
   </nav>
   <button id="bigBtn" aria-pressed="false">大きく表示</button>
 </header>
@@ -210,6 +289,42 @@ h2{font-size:1.9rem;line-height:1.1;margin:.2em 0 .3em}
       <div class="cmp" id="labCmp"></div>
     </div>
   </div>
+</section>
+
+<section id="v-seat" class="view">
+  <h2>席取りゲーム</h2>
+  <p class="lead">お題の原子をつくろう。陽子と同じ数の電子を、席にすわらせます。空いている席をタップすると電子がすわり、もう一度タップすると立ちます。すわらせ終わったら「答え合わせ」。</p>
+  <div class="bar">
+    <div class="seg" id="seatLv" role="group" aria-label="レベル"><button data-l="1" class="on">1〜10番</button><button data-l="2">11〜20番</button><button data-l="3">ぜんぶ</button></div>
+    <span class="score" id="seatScore"></span>
+  </div>
+  <div class="duo">
+    <div class="board"><svg id="seatSvg" viewBox="-106 -106 212 212" role="img" aria-label="電子の席"></svg></div>
+    <div>
+      <div class="head" id="seatHead"></div>
+      <div class="pool" id="seatPool"></div>
+      <div class="row"><button class="big-btn b-in" id="seatCheck">答え合わせ</button><button class="big-btn b-rs" id="seatHint">ヒント</button><button class="big-btn b-rs" id="seatClear">やり直す</button></div>
+      <div class="msg" id="seatMsg"></div>
+      <div class="row"><button class="pill" id="seatNext" hidden>次の問題 ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-quiz" class="view">
+  <h2>クイズ：何価のイオンになる？</h2>
+  <div class="bar"><div class="seg" id="quizMode" role="group" aria-label="クイズの種類"><button data-q="fast" class="on">早押し（10問）</button><button data-q="sort">箱に分けよう</button></div></div>
+  <div id="quizBox"></div>
+</section>
+
+<section id="v-puzzle" class="view">
+  <h2>イオン結合パズル</h2>
+  <p class="lead">電子を捨てたい原子（赤）と、電子をほしい原子（青）を並べて「電子を渡す」。渡す電子ともらう電子の数がぴったり合えば完成です。並べた原子をタップすると取りのぞけます。</p>
+  <div class="bar"><b>お題</b><div class="chips2" id="pzT"></div></div>
+  <div class="palette" id="pzPal"></div>
+  <div class="boardP" id="pzBoard"></div>
+  <div class="bal" id="pzBal"></div>
+  <div class="row"><button class="big-btn b-in" id="pzGo">電子を渡す</button><button class="big-btn b-rs" id="pzBack">もどす</button><button class="big-btn b-rs" id="pzClr">全部消す</button></div>
+  <div class="msg" id="pzMsg"></div>
 </section>
 </main>
 
@@ -565,16 +680,237 @@ if(A3)A3.onPick=p=>{
 $('#bOut').onclick=()=>labOut();$('#bIn').onclick=()=>labIn();$('#bRs').onclick=()=>labTo(Z);
 $('#labChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)labTo(+b.dataset.z)});
 
+/* ---------- shared for games ---------- */
+const ORD=[0,4,2,6,1,5,3,7];
+const span=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const ansQ=z=>EL[z].q||0;
+const kind=q=>q>0?'pos':q<0?'neg':'full';
+function msgTo(id,html,cls=''){const m=$(id);m.innerHTML=html;m.className='msg '+cls}
+function ionReason(z){
+  const e=EL[z],o=outerOf(z),q=ansQ(z);
+  if(NOBLE[z])return `${e.n}は一番外の階がもう満員。電子を出し入れしないので、イオンにならない。`;
+  if(z===1)return '水素は電子が1個だけ。それを手放して、原子核だけの H⁺ になる。';
+  if(!q)return `${e.n}は一番外の階に電子が${o}個。捨てるにも${o}個、もらうにも${8-o}個と、どちらも大変なので<b>イオンになりにくい</b>。`;
+  if(q>0)return `${e.n}は一番外の階に電子が${o}個。${o}個捨てると${NOBLEJ[z-o]}と同じ満員 → <b class="fpos">${ionHTML(e.s,q)}</b>`;
+  return `${e.n}は一番外の階に電子が${o}個。あと${-q}個もらうと${NOBLEJ[z-q]}と同じ満員 → <b class="fneg">${ionHTML(e.s,q)}</b>`;
+}
+
+/* ---------- seat game ---------- */
+const SR=[30,51,72,94];
+const seat={lv:1,z:0,occ:[],ok:0,tried:0,streak:0,done:false};
+const seatPlaced=()=>seat.occ.flat().filter(Boolean).length;
+function seatNew(){
+  const pool=seat.lv===1?span(1,10):seat.lv===2?span(11,20):span(1,20);
+  let z;do z=pool[Math.random()*pool.length|0];while(z===seat.z&&pool.length>1);
+  seat.z=z;seat.occ=CAP.map(c=>Array(c).fill(false));seat.done=false;seat.bad=-1;$('#seatNext').hidden=true;
+  renderSeat();msgTo('#seatMsg',`陽子が${z}個あるので、電子も<b>${z}個</b>必要です。席をタップしてすわらせよう。`);
+}
+function renderSeat(){
+  const e=EL[seat.z],left=e.z-seatPlaced(),gold=seat.done&&NOBLE[e.z];
+  let s='';
+  SR.forEach((r,i)=>{
+    const la=i?-Math.PI*.625:Math.PI;s+=`<circle class="ring" r="${r}"/><text class="fln" x="${(Math.cos(la)*r).toFixed(1)}" y="${(Math.sin(la)*r+3).toFixed(1)}">${i+1}階</text>`;
+    for(let k=0;k<CAP[i];k++){const a=-Math.PI/2+2*Math.PI*k/CAP[i],on=seat.occ[i][k];
+      s+=`<circle class="seat${on?' on':''}${on&&i>seat.bad&&seat.bad>=0?' bad':''}${on&&gold&&i===shellsOf(e.z).length-1?' gold':''}" data-i="${i}" data-k="${k}" cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="6.8"/>`}
+  });
+  s+=`<circle class="nuc" r="17"/><text class="nt" y="4">+${e.z}</text>`;
+  $('#seatSvg').innerHTML=s;
+  $('#seatHead').innerHTML=`<div class="big-sym c-${cat(e.z)}">${e.s}</div><div><p>お題</p><h2>${e.n}をつくろう</h2><p>原子番号 ${e.z} → 陽子 ${e.z}個</p></div>`;
+  $('#seatPool').innerHTML=`まだすわっていない電子：${left}個<div class="pdots">${'<i></i>'.repeat(left)}</div>`;
+  $('#seatScore').textContent=`正解 ${seat.ok} / ${seat.tried}　連続 ${seat.streak}`;
+  $('#seatCheck').disabled=seat.done;
+}
+$('#seatSvg').addEventListener('click',ev=>{
+  const c=ev.target.closest('.seat');if(!c||seat.done)return;
+  const i=+c.dataset.i,k=+c.dataset.k;seat.bad=-1;
+  if(!seat.occ[i][k]&&seatPlaced()>=seat.z)return msgTo('#seatMsg','もうすわらせる電子がありません。電子の数は陽子と同じです。','no');
+  seat.occ[i][k]=!seat.occ[i][k];renderSeat();
+});
+$('#seatCheck').onclick=()=>{
+  const e=EL[seat.z],left=e.z-seatPlaced();
+  if(left>0)return msgTo('#seatMsg',`まだ電子が${left}個残っています。陽子と同じ${e.z}個をすわらせよう。`,'no');
+  const cnt=seat.occ.map(a=>a.filter(Boolean).length),want=shellsOf(e.z);
+  seat.tried++;
+  const ok=CAP.every((_,i)=>cnt[i]===(want[i]||0));
+  if(!ok){
+    seat.streak=0;
+    const i=cnt.findIndex((c,i)=>c<CAP[i]&&cnt.slice(i+1).some(x=>x>0));
+    seat.bad=i;renderSeat();
+    return msgTo('#seatMsg',`<b>${i+1}階に空席があるのに、もっと外の階にすわっている電子がいます</b>（赤い席）。電子は<b>内側の階から順に</b>、定員いっぱいまですわります。`,'no');
+  }
+  seat.ok++;seat.streak++;seat.done=true;renderSeat();$('#seatNext').hidden=false;
+  msgTo('#seatMsg',`<p><b>正解！</b> ${e.n}の電子は、1階から順に <b>${want.join('・')}</b> 個。</p><p>${ionReason(e.z)}</p>`,'ok');
+};
+$('#seatHint').onclick=()=>{const w=shellsOf(seat.z);msgTo('#seatMsg',`ヒント：1階の定員は2、2階と3階の定員は8（4階に入るのは3階が満員になってから）。${seat.z}個を内側から入れると、1階には <b>${w[0]}個</b>${w[1]?`、2階には <b>${w[1]}個</b>`:''}…`)};
+$('#seatClear').onclick=()=>{if(seat.done)return;seat.occ=CAP.map(c=>Array(c).fill(false));seat.bad=-1;renderSeat()};
+$('#seatNext').onclick=seatNew;
+$('#seatLv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seat.lv=+b.dataset.l;
+  [...$('#seatLv').children].forEach(x=>x.classList.toggle('on',x===b));seatNew()});
+
+/* ---------- quiz ---------- */
+const QPOOL=[1,2,3,4,8,9,10,11,12,13,16,17,18,19,20];
+const QOPT=[1,2,3,-1,-2,0];
+let qmode='fast',qz=null,qTimer=0;
+const LIMIT=10;
+function qStart(){clearInterval(qTimer);qz={list:shuffle(QPOOL).slice(0,10),i:0,score:0,right:0,miss:[],done:false};qAsk()}
+function qAsk(){
+  const z=qz.list[qz.i],e=EL[z];qz.done=false;
+  $('#quizBox').innerHTML=`<div class="qtop"><span>第${qz.i+1}問 / ${qz.list.length}</span><span>得点 ${qz.score}</span></div><div class="tbar"><i id="tb"></i></div>
+  <div class="qmain"><div class="big-sym">${e.s}</div><div><p>原子番号 ${z}</p><h2>${e.n}</h2><p>は、どんなイオンになる？</p></div></div>
+  <div class="opts">${QOPT.map(q=>`<button data-q="${q}">${q?`<b>${ionHTML(e.s,q)}</b><small>${Math.abs(q)}価の${q>0?'陽':'陰'}イオン</small>`:'<span>ならない</span><small>もう満員</small>'}</button>`).join('')}</div>
+  <div id="qex"></div>`;
+  qz.t0=performance.now();clearInterval(qTimer);
+  qTimer=setInterval(()=>{const r=1-(performance.now()-qz.t0)/(LIMIT*1000),b=$('#tb');if(!b){clearInterval(qTimer);return}b.style.width=Math.max(0,r)*100+'%';if(r<=0)qAnswer(null)},100);
+}
+function qAnswer(q){
+  if(qz.done)return;qz.done=true;clearInterval(qTimer);
+  const z=qz.list[qz.i],a=ansQ(z),ok=q===a,rem=Math.max(0,LIMIT-(performance.now()-qz.t0)/1000);
+  if(ok){qz.right++;qz.score+=100+Math.round(rem*10)}else qz.miss.push(z);
+  document.querySelectorAll('.opts button').forEach(b=>{const v=+b.dataset.q;b.disabled=true;if(v===a)b.classList.add('right');else if(v===q)b.classList.add('wrong')});
+  const last=qz.i===qz.list.length-1;
+  $('#qex').innerHTML=`<div class="msg ${ok?'ok':'no'}"><p><b>${ok?'正解！':q===null?'時間切れ…':'ざんねん！'}</b> ${ionReason(z)}</p></div><div class="row"><button class="pill" id="qNext">${last?'結果を見る':'次へ ▶'}</button></div>`;
+  $('#qNext').onclick=()=>{if(last)qResult();else{qz.i++;qAsk()}};
+}
+function qResult(){
+  $('#quizBox').innerHTML=`<div class="msg ok"><h3 style="margin:0">${qz.list.length}問中 ${qz.right}問正解　得点 ${qz.score}</h3><p>早く答えるほど得点が高くなります。</p></div>`+
+   (qz.miss.length?`<h3>まちがえた原子をふり返ろう</h3>${qz.miss.map(z=>`<div class="msg">${ionReason(z)}</div>`).join('')}`:'<p><b>全問正解！</b> 縦の列（族）のルールが身についています。</p>')+
+   `<div class="row"><button class="pill" id="qAgain">もう一度</button><button class="pill ghost" id="qSort">箱に分けよう に進む</button></div>`;
+  $('#qAgain').onclick=qStart;$('#qSort').onclick=()=>setQMode('sort');
+}
+$('#quizBox').addEventListener('click',e=>{const b=e.target.closest('.opts button');if(b&&qz&&!qz.done)qAnswer(+b.dataset.q)});
+/* sort mode */
+const BOXES=[[1,'1個捨てたい','→ ＋1 の陽イオン'],[2,'2個捨てたい','→ ＋2 の陽イオン'],[3,'3個捨てたい','→ ＋3 の陽イオン'],[-1,'1個ほしい','→ −1 の陰イオン'],[-2,'2個ほしい','→ −2 の陰イオン'],[0,'満員（そのまま）','→ イオンにならない']];
+let sort={place:{},sel:null,checked:false};
+const cardHTML=z=>{const e=EL[z],p=sort.place[z],chk=sort.checked&&p!==undefined;
+  return `<div class="card${sort.sel===z?' sel':''}${chk?(p===ansQ(z)?' right':' wrong'):''}" data-z="${z}"><span class="cz">${z}</span><b>${e.s}</b><small>${e.n}</small></div>`};
+function renderSort(){
+  const un=QPOOL.filter(z=>sort.place[z]===undefined);
+  let mini='';
+  for(let z=1;z<=20;z++){const e=EL[z],p=sort.place[z],inPool=QPOOL.includes(z);
+    mini+=`<div class="${!inPool?'x':p!==undefined?kind(p):''}" style="grid-row:${e.r};grid-column:${e.c}"><b>${e.s}</b>${p!==undefined?(p?(p>0?'+':'−')+Math.abs(p):'満'):''}</div>`}
+  $('#quizBox').innerHTML=`<p class="lead">カードを、あてはまる箱へドラッグしよう（カードをタップしてから箱をタップしてもOK）。下の周期表に、入れた箱の色がつきます。</p>
+  <div class="box tray" data-box="t"><h4>カード（残り${un.length}枚）</h4><div class="in">${un.map(cardHTML).join('')}</div></div>
+  <div class="boxes">${BOXES.map(([q,t,s])=>`<div class="box ${kind(q)}" data-box="${q}"><h4>${t}</h4><small>${s}</small><div class="in">${QPOOL.filter(z=>sort.place[z]===q).map(cardHTML).join('')}</div></div>`).join('')}</div>
+  <div class="row"><button class="big-btn b-in" id="sCheck" ${un.length?'disabled':''}>答え合わせ</button><button class="big-btn b-rs" id="sBack" ${sort.checked?'':'hidden'}>まちがいを出す</button><button class="big-btn b-rs" id="sReset">はじめから</button></div>
+  <div id="sMsg"></div>
+  <h3>周期表で見ると…</h3><div class="scroll"><div class="mini">${mini}</div></div>`;
+  $('#sCheck').onclick=sortCheck;$('#sReset').onclick=()=>{sort={place:{},sel:null,checked:false};renderSort()};
+  $('#sBack').onclick=()=>{QPOOL.forEach(z=>{if(sort.place[z]!==ansQ(z))delete sort.place[z]});sort.checked=false;renderSort()};
+  if(sort.checked)sortMsg();
+}
+function sortMsg(){
+  const wrong=QPOOL.filter(z=>sort.place[z]!==ansQ(z));
+  msgTo('#sMsg',wrong.length?`<p>${QPOOL.length}枚中 <b>${QPOOL.length-wrong.length}枚</b> 正解。赤いわくのカードを見直そう（「まちがいを出す」で戻せます）。</p><p>ヒント：一番外の階の電子の数を数えてみよう。</p>`:
+   `<p><b>全部正解！</b> 下の周期表を見てみよう。</p><p><b>縦の列（族）ごとに、同じ箱</b>に入っています。1族（H・Li・Na・K）は1個捨てたい、2族は2個捨てたい、13族の Al は3個捨てたい、16族は2個ほしい、17族は1個ほしい、18族は満員。</p>`,wrong.length?'no':'ok');
+}
+function sortCheck(){sort.checked=true;sort.sel=null;renderSort()}
+function sortPlace(z,b){if(b==='t')delete sort.place[z];else sort.place[z]=+b;sort.sel=null;sort.checked=false;renderSort()}
+let drag=null;
+$('#quizBox').addEventListener('pointerdown',ev=>{if(qmode!=='sort')return;const c=ev.target.closest('.card');if(!c)return;
+  drag={z:+c.dataset.z,x:ev.clientX,y:ev.clientY,g:null,src:c}});
+addEventListener('pointermove',ev=>{if(!drag)return;
+  if(!drag.g&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>8){drag.g=drag.src.cloneNode(true);drag.g.classList.add('ghost');document.body.append(drag.g)}
+  if(drag.g){drag.g.style.left=ev.clientX-33+'px';drag.g.style.top=ev.clientY-37+'px'}});
+addEventListener('pointerup',ev=>{if(!drag)return;const d=drag;drag=null;
+  if(d.g){d.g.remove();const b=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-box]');if(b)sortPlace(d.z,b.dataset.box)}
+  else{sort.sel=sort.sel===d.z?null:d.z;renderSort()}});
+addEventListener('pointercancel',()=>{if(drag?.g)drag.g.remove();drag=null});
+$('#quizBox').addEventListener('click',ev=>{if(qmode!=='sort'||ev.target.closest('.card'))return;const b=ev.target.closest('[data-box]');if(b&&sort.sel!==null)sortPlace(sort.sel,b.dataset.box)});
+function setQMode(m){qmode=m;clearInterval(qTimer);[...$('#quizMode').children].forEach(x=>x.classList.toggle('on',x.dataset.q===m));m==='fast'?qStart():renderSort()}
+$('#quizMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setQMode(b.dataset.q)});
+
+/* ---------- ion bond puzzle ---------- */
+const PM=[11,19,12,20,13],PN=[17,8,16],PRE={17:'塩化',8:'酸化',16:'硫化'};
+const PT=[[11,17],[19,17],[12,8],[12,17],[20,17],[11,8],[11,16],[13,17],[13,8]];
+const pz={atoms:[],orig:null,tgt:null,state:'build'};
+const pName=(m,n)=>PRE[n]+EL[m].n;
+const pAtomNew=z=>{const d=Array(8).fill(false);ORD.slice(0,outerOf(z)).forEach(k=>d[k]=true);return{z,d}};
+const isM=z=>EL[z].q>0;
+function pAtomHTML(a,i){
+  const e=EL[a.z],m=isM(a.z),f=a.d.filter(Boolean).length,q=outerOf(a.z)-f;
+  let s=`<circle class="rg${m&&!f?' dash':''}" cx="50" cy="50" r="36"/>`;
+  a.d.forEach((on,k)=>{if(m&&!on)return;const ang=-Math.PI/2+2*Math.PI*k/8;
+    s+=`<circle class="${on?'pe':'ps'}" data-a="${i}" data-k="${k}" cx="${(50+36*Math.cos(ang)).toFixed(1)}" cy="${(50+36*Math.sin(ang)).toFixed(1)}" r="6.5"/>`});
+  s+=`<circle class="${m?'cm':'cn'}" cx="50" cy="50" r="19"/><text class="ct" x="50" y="56">${e.s}</text>`;
+  const note=m&&!f?'外の階が空っぽ':!m&&f===8?'満員！':m?`外の電子${f}個`:`あと${8-f}個ほしい`;
+  return `<button class="pa" data-i="${i}" aria-label="${e.n}"><span class="ion ${q>0?'fpos':q<0?'fneg':''}">${q?ionHTML(e.s,q):'&nbsp;'}</span><svg viewBox="0 0 100 100">${s}</svg><small>${note}</small></button>`;
+}
+function renderPz(){
+  $('#pzT').innerHTML=`<button data-t="" class="${pz.tgt?'':'on'}">自由</button>`+PT.map(([m,n],i)=>`<button data-t="${i}" class="${pz.tgt===i?'on':''}">${pName(m,n)}</button>`).join('');
+  const b=pz.state!=='build';
+  $('#pzPal').innerHTML=PM.map(z=>`<button class="c-pos" data-z="${z}" ${b?'disabled':''}><b>${EL[z].s}</b><small>${EL[z].n}</small><small>外の電子${outerOf(z)}個</small></button>`).join('')+'<span class="sep"></span>'+
+    PN.map(z=>`<button class="c-neg" data-z="${z}" ${b?'disabled':''}><b>${EL[z].s}</b><small>${EL[z].n}</small><small>あと${8-outerOf(z)}個ほしい</small></button>`).join('');
+  $('#pzBoard').innerHTML=pz.atoms.length?pz.atoms.map(pAtomHTML).join(''):'<p class="empty">上のボタンで原子を並べよう（6個まで）</p>';
+  const give=pz.atoms.filter(a=>isM(a.z)).reduce((s,a)=>s+a.d.filter(Boolean).length,0),
+        want=pz.atoms.filter(a=>!isM(a.z)).reduce((s,a)=>s+a.d.filter(x=>!x).length,0);
+  $('#pzBal').innerHTML=`<div class="r"><span>渡したい電子</span><span class="d">${'<i></i>'.repeat(give)}</span><span>${give}個</span></div>
+   <div class="r"><span>ほしい電子</span><span class="d">${'<i class="h"></i>'.repeat(want)}</span><span>${want}個</span></div>
+   <p>${pz.state==='done'?'':give&&give===want?'ぴったり！「電子を渡す」を押そう':give||want?'2つの数がそろうように、原子の数を変えてみよう':''}</p>`;
+  $('#pzGo').disabled=b||!pz.atoms.length;$('#pzBack').disabled=pz.state!=='done';
+}
+function pzGoal(){
+  if(pz.tgt===null)return msgTo('#pzMsg','自由に原子を並べて、電子の受け渡しがぴったり合う組み合わせを見つけよう。');
+  const[m,n]=PT[pz.tgt];msgTo('#pzMsg',`お題：<b>${pName(m,n)}</b>をつくろう（${EL[m].n}と${EL[n].n}を、何個ずつ並べればいい？）`);
+}
+function pzReset(keepTgt){pz.atoms=[];pz.orig=null;pz.state='build';renderPz();pzGoal()}
+$('#pzT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pz.tgt=b.dataset.t===''?null:+b.dataset.t;pzReset()});
+$('#pzPal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pz.state!=='build')return;
+  if(pz.atoms.length>=6)return msgTo('#pzMsg','並べられるのは6個までです。','no');
+  pz.atoms.push(pAtomNew(+b.dataset.z));renderPz()});
+$('#pzBoard').addEventListener('click',e=>{const b=e.target.closest('.pa');if(!b||pz.state!=='build')return;pz.atoms.splice(+b.dataset.i,1);renderPz()});
+$('#pzClr').onclick=()=>pzReset();
+$('#pzBack').onclick=()=>{if(!pz.orig)return;pz.atoms=pz.orig.map(a=>({z:a.z,d:a.d.slice()}));pz.state='build';renderPz();pzGoal()};
+$('#pzGo').onclick=()=>{
+  if(pz.state!=='build')return;
+  const D=[],A=[];
+  pz.atoms.forEach((a,i)=>{if(isM(a.z))ORD.filter(k=>a.d[k]).reverse().forEach(k=>D.push([i,k]));else ORD.filter(k=>!a.d[k]).forEach(k=>A.push([i,k]))});
+  if(!D.length||!A.length)return msgTo('#pzMsg','電子を捨てたい原子（赤）と、電子をほしい原子（青）の<b>両方</b>を並べよう。','no');
+  pz.orig=pz.atoms.map(a=>({z:a.z,d:a.d.slice()}));pz.state='moving';renderPz();
+  const n=Math.min(D.length,A.length);
+  const step=j=>{
+    if(j>=n){pz.state='done';renderPz();pzEval();return}
+    const[di,dk]=D[j],[ai,ak]=A[j];
+    const fin=()=>{pz.atoms[di].d[dk]=false;pz.atoms[ai].d[ak]=true;renderPz();step(j+1)};
+    const f=document.querySelector(`#pzBoard [data-a="${di}"][data-k="${dk}"]`),t=document.querySelector(`#pzBoard [data-a="${ai}"][data-k="${ak}"]`);
+    if(RM||!f||!t)return fin();
+    const r1=f.getBoundingClientRect(),r2=t.getBoundingClientRect(),d=document.createElement('i');d.className='fly';
+    d.style.left=r1.left+r1.width/2-7+'px';d.style.top=r1.top+r1.height/2-7+'px';document.body.append(d);f.style.opacity=0;
+    d.animate([{transform:'none'},{transform:`translate(${r2.left-r1.left}px,${r2.top-r1.top}px)`}],{duration:520,easing:'ease-in-out'}).onfinish=()=>{d.remove();fin()};
+  };
+  step(0);
+};
+function pzEval(){
+  const left=pz.atoms.filter(a=>isM(a.z)).reduce((s,a)=>s+a.d.filter(Boolean).length,0),
+        want=pz.atoms.filter(a=>!isM(a.z)).reduce((s,a)=>s+a.d.filter(x=>!x).length,0);
+  if(left)return msgTo('#pzMsg',`電子を捨てたい原子に、まだ電子が<b>${left}個</b>残っています。<b>電子をほしい原子が足りない！</b>「もどす」を押して、原子の数を変えてみよう。`,'no');
+  if(want)return msgTo('#pzMsg',`まだ電子を<b>${want}個</b>ほしがっている原子があります。<b>電子を渡す原子が足りない！</b>「もどす」を押して、原子の数を変えてみよう。`,'no');
+  const ms=[...new Set(pz.atoms.filter(a=>isM(a.z)).map(a=>a.z))],ns=[...new Set(pz.atoms.filter(a=>!isM(a.z)).map(a=>a.z))];
+  if(ms.length>1||ns.length>1)return msgTo('#pzMsg','電子の受け渡しはぴったり成立！ ただし、2種類以上をまぜた組み合わせは中学では扱いません。1種類ずつでも作ってみよう。','ok');
+  const m=ms[0],n=ns[0],cm=pz.atoms.filter(a=>a.z===m).length,cn=pz.atoms.filter(a=>a.z===n).length,g=gcd(cm,cn),qm=EL[m].q,qn=EL[n].q;
+  const sub=c=>c/g>1?`<sub>${c/g}</sub>`:'';
+  const f=`${EL[m].s}${sub(cm)}${EL[n].s}${sub(cn)}`;
+  const t=pz.tgt!==null?PT[pz.tgt]:null,hit=t&&t[0]===m&&t[1]===n;
+  msgTo('#pzMsg',`<p><b>${hit?'お題クリア！':'できた！'}</b> <b style="font-size:1.4em">${pName(m,n)}　${f}</b></p>
+   <p>${ionHTML(EL[m].s,qm)} が${cm}個、${ionHTML(EL[n].s,qn)} が${cn}個 → 電気の合計：(+${qm})×${cm} ＋ (−${-qn})×${cn} ＝ <b>0</b></p>`+
+   (g>1?`<p>個数の比をいちばん簡単にすると ${cm/g}：${cn/g} なので、化学式は ${f} と書きます。</p>`:'')+
+   (t&&!hit?`<p>お題（${pName(t[0],t[1])}）とはちがいますが、これも正しい組み合わせです。</p>`:''),'ok');
+}
+
 /* ---------- router ---------- */
 let view='table';
-function navOn(v){document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v!=='table')a.href='#'+a.dataset.v+'-'+Z})}
+function navOn(v){document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v==='atom'||a.dataset.v==='lab')a.href='#'+a.dataset.v+'-'+Z})}
 function route(){
   const h=location.hash.slice(1),m=h.match(/^(atom|lab)(?:-(\d+))?$/);
-  view=m?m[1]:'table';if(m&&m[2])Z=Math.max(1,Math.min(20,+m[2]));store.z=Z;save();
+  view=m?m[1]:['seat','quiz','puzzle'].includes(h)?h:'table';clearInterval(qTimer);if(m&&m[2])Z=Math.max(1,Math.min(20,+m[2]));store.z=Z;save();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));navOn(view);
   if(view!=='table'&&!A3){const st=$('#'+view+'Stage');if(!st.querySelector('.nog'))st.insertAdjacentHTML('afterbegin','<p class="nog" style="padding:20px">3Dモデルを読みこめませんでした。インターネットにつながっているか確認して、ページを開きなおしてください。</p>');return}
   if(view==='atom'){A3.mount($('#atomStage'));A3.setAtom(Z,{intro:true});renderAtom()}
   else if(view==='lab'){A3.mount($('#labStage'));A3.setAtom(Z,{intro:true});renderLab();labStatus()}
+  else if(view==='seat'){if(!seat.z)seatNew();else renderSeat()}
+  else if(view==='quiz')setQMode(qmode);
+  else if(view==='puzzle'){renderPz();if(!pz.atoms.length)pzGoal()}
   else renderTable();
   scrollTo(0,0);
 }
